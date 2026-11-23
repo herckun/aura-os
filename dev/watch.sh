@@ -24,7 +24,10 @@ reload_quickshell() {
   done
 
   sleep 0.5
-  nohup qs >/dev/null 2>&1 &
+  # Don't inherit stale crash-recovery vars from a previous QuickShell crash —
+  # they make the new process abort with "Could not open config file \"\"".
+  env -u __QUICKSHELL_CRASH_DUMP_PID -u __QUICKSHELL_CRASH_INFO_FD \
+      -u __QUICKSHELL_CRASH_SIGNAL nohup qs >/dev/null 2>&1 &
 }
 
 reload_hyprland() {

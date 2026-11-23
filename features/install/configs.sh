@@ -313,7 +313,12 @@ finish_install() {
     sleep 0.2; (( ++i > 15 )) && break
   done
   sleep 0.5
-  nohup qs &>/dev/null &
+  # A previous QuickShell crash can leave __QUICKSHELL_CRASH_* in the environment.
+  # If inherited, the new instance mistakes itself for the crash-recovery re-exec,
+  # loses the config path ("Launching config: \"\"") and aborts on the double log
+  # filter install. Strip them so the restart is always a clean launch.
+  env -u __QUICKSHELL_CRASH_DUMP_PID -u __QUICKSHELL_CRASH_INFO_FD \
+      -u __QUICKSHELL_CRASH_SIGNAL nohup qs &>/dev/null &
   _ok "QuickShell restarted"
 
   # shellcheck disable=SC2059

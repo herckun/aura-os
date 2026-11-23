@@ -38,7 +38,6 @@ Rectangle {
 
   implicitWidth: {
     var px = paddingX >= 0 ? paddingX : padding
-    console.log("Badge implicitWidth calculation: px = " + px + ", minWidth = " + root.minWidth)
     if (contentItem && customContent.item) {
       return Math.max(customContent.item.implicitWidth + px * 2, root.minWidth)
     }
@@ -100,12 +99,15 @@ Rectangle {
     }
   }
 
-  Connections {
-    target: root
-    function on_FtChanged() {
-      if (customContent.item && customContent.item.hasOwnProperty('color')) {
-        customContent.item.color = customContent.item._ft || root._ft
-      }
+  // Keep the custom content's colour in sync with the resolved foreground.
+  // Declared directly on the object instead of via a Connections element:
+  // Qt 6.11.x has a null-pointer dereference in
+  // QQmlConnections::connectSignalsToMethods() while finalising components that
+  // are incubated through a Loader (e.g. the Settings window). A plain signal
+  // handler avoids that code path entirely.
+  on_FtChanged: {
+    if (customContent.item && customContent.item.hasOwnProperty('color')) {
+      customContent.item.color = customContent.item._ft || root._ft
     }
   }
 
