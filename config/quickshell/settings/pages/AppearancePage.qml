@@ -158,9 +158,7 @@ Column {
   Card {
     width: parent.width
     title: "VISUAL EFFECTS"
-    description: PerformanceService.batterySaver
-                 ? "Locked while battery saver is active"
-                 : "Switching shell mode applies its preset — manual changes are saved"
+    description: "Motion, glass and blur are always under your control"
 
     Column {
       width: parent.width
@@ -188,8 +186,6 @@ Column {
           toggleWidth: 38
           toggleHeight: 20
           checked: Store.appearance.animations
-          enabled: !AppearanceService.locked
-          opacity: AppearanceService.locked ? 0.4 : 1
           onToggled: (v) => AppearanceService.setAnimations(v)
         }
       }
@@ -204,8 +200,6 @@ Column {
           toggleWidth: 38
           toggleHeight: 20
           checked: Store.appearance.transparency
-          enabled: !AppearanceService.locked
-          opacity: AppearanceService.locked ? 0.4 : 1
           onToggled: (v) => AppearanceService.setTransparency(v)
         }
       }
@@ -220,8 +214,6 @@ Column {
           toggleWidth: 38
           toggleHeight: 20
           checked: Store.appearance.blur
-          enabled: !AppearanceService.locked
-          opacity: AppearanceService.locked ? 0.4 : 1
           onToggled: (v) => AppearanceService.setBlur(v)
         }
       }
