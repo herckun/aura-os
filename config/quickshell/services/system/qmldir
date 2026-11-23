@@ -1,6 +1,7 @@
 module system
 singleton AudioService 1.0 AudioService.qml
 singleton BatteryService 1.0 BatteryService.qml
+singleton BatteryLabService 1.0 BatteryLabService.qml
 singleton BluetoothService 1.0 BluetoothService.qml
 singleton BrightnessService 1.0 BrightnessService.qml
 singleton LockService 1.0 LockService.qml

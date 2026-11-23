@@ -15,14 +15,14 @@ Singleton {
   //  PUBLIC STATE
   // ═══════════════════════════════════════════════════════════════
 
-  readonly property bool animationsEnabled: Store.appearance.animations && !PerformanceService.batterySaver
-  readonly property bool blurEnabled: Store.appearance.blur && !PerformanceService.batterySaver
-  readonly property bool transparencyEnabled: Store.appearance.transparency && !PerformanceService.batterySaver
+  readonly property bool animationsEnabled: Store.appearance.animations
+  // Blur and transparency stay on in Battery Saver — they are a small GPU cost
+  // and matter a lot for how the shell looks. Only motion is throttled.
+  readonly property bool blurEnabled: Store.appearance.blur
+  readonly property bool transparencyEnabled: Store.appearance.transparency
   readonly property bool barFloating: Store.appearance.barFloating
   readonly property string barSeparatorStyle: Store.appearance.barSeparatorStyle || "divider"
   readonly property bool controlCenterToggleLabels: Store.appearance.controlCenterToggleLabels
-
-  readonly property bool locked: PerformanceService.batterySaver
 
   // ═══════════════════════════════════════════════════════════════
   //  PUBLIC API
@@ -31,22 +31,18 @@ Singleton {
   function init(): void {}
 
   function setAnimations(on: bool): void {
-    if (locked) return
     Store.appearance.animations = on
   }
 
   function setBlur(on: bool): void {
-    if (locked) return
     Store.appearance.blur = on
   }
 
   function setTransparency(on: bool): void {
-    if (locked) return
     Store.appearance.transparency = on
   }
 
   function setBarFloating(on: bool): void {
-    if (locked) return
     Store.appearance.barFloating = on
   }
 

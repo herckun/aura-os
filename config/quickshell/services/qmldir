@@ -9,6 +9,7 @@ singleton ThemeService 1.0 appearance/ThemeService.qml
 singleton WallpaperService 1.0 appearance/WallpaperService.qml
 singleton AudioService 1.0 system/AudioService.qml
 singleton BatteryService 1.0 system/BatteryService.qml
+singleton BatteryLabService 1.0 system/BatteryLabService.qml
 singleton BluetoothService 1.0 system/BluetoothService.qml
 singleton BrightnessService 1.0 system/BrightnessService.qml
 singleton LockService 1.0 system/LockService.qml

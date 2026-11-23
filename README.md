@@ -74,6 +74,14 @@ Everything is configurable from one place — no config files required, though t
   </tr>
 </table>
 
+### Battery lab
+
+Long-term battery telemetry with a fixed-size, adaptive-resolution history buffer — resolution halves as the buffer fills, so storage stays flat while the time span grows from hours to weeks. History is base36-encoded into a single small file, written at most once a minute.
+
+The battery tooltip adds a charge sparkline, smart time-to-empty with a confidence score, session energy used, time since 90% / unplug / full, and a typical-endurance baseline learned from past sessions. **90% is the primary top-of-charge anchor** because the final 10% is a variable trickle-tail and many machines cap charge below 100%.
+
+Plugging in and battery saver engagement each trigger a short full-screen canvas flash. The three power profiles apply their full stack automatically without root: TLP handles governor, EPP, boost, PCIe/USB runtime PM, Wi-Fi powersave and platform profile, while the shell adds brightness caps, adaptive polling and peripheral policy on top. Balanced is tuned for all-day use; Battery Saver squeezes out the last hour.
+
 ### Shell modes
 
 One desktop, five personalities. A mode reshapes spacing, effects and bar behavior in one click.

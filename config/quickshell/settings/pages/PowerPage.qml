@@ -210,4 +210,42 @@ Column {
       }
     }
   }
+
+  // ── Battery lab ─────────────────────────────────────────────────
+  Card {
+    width: parent.width
+    title: "BATTERY LAB"
+    description: "Compact long-term telemetry and smart runtime forecasts"
+
+    Column {
+      width: parent.width
+      spacing: Theme.spaceSm
+
+      Text {
+        width: parent.width
+        text: BatteryLabService.sampleCount + " SAMPLES  \u00b7  " +
+              BatteryLabService.historyHours + "H HISTORY  \u00b7  " +
+              BatteryLabService.sessionCount + " SESSIONS"
+        color: Theme.textSecondary
+        font.pixelSize: Theme.fontSizeCaption
+        font.family: Theme.fontFamilyMono
+      }
+
+      Text {
+        width: parent.width
+        text: "The history buffer adapts its resolution as it fills — storage stays flat while the time span grows. Samples are written at most once a minute."
+        color: Theme.textDisabled
+        font.pixelSize: Theme.fontSizeMicro
+        font.family: Theme.fontFamilyMono
+        wrapMode: Text.WordWrap
+      }
+
+      Button {
+        label: "CLEAR HISTORY"
+        variant: "default"
+        size: "sm"
+        onClicked: BatteryLabService.clearHistory()
+      }
+    }
+  }
 }

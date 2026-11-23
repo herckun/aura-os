@@ -19,6 +19,7 @@ import "overlays/dev"
 import "overlays/desktop"
 import "overlays/appswitch"
 import "overlays/identify"
+import "overlays/batteryfx"
 import "settings"
 
 ShellRoot {
@@ -147,6 +148,9 @@ ShellRoot {
 
         DisplayIdentify {}
     }
+
+    // ── Battery plug / saver flash ────────────────────────────────
+    BatteryFx {}
 
     // ── Panel Loaders ────────────────────────────────────────────
 
