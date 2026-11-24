@@ -38,6 +38,14 @@ QtObject {
     return "N/A"
   }
 
+  // Network throughput is bytes per second, not power.
+  function formatRate(bytesPerSec: real): string {
+    var n = Math.max(0, bytesPerSec || 0)
+    if (n >= 1048576) return (n / 1048576).toFixed(1) + " MB/s"
+    if (n >= 1024) return Math.round(n / 1024) + " KB/s"
+    return Math.round(n) + " B/s"
+  }
+
   function relativeTime(date: var): string {
     var diff = (new Date() - date) / 1000
     if (diff < 60) return "NOW"

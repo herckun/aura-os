@@ -1,6 +1,8 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Io
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import "../../../../styles"
@@ -10,10 +12,10 @@ import "../../../../services"
 import "../../../../components"
 
 PanelWindow {
-  id: batteryPopup
+  id: battPopup
 
-  implicitWidth: 320
-  implicitHeight: contentCol.implicitHeight + Theme.spaceMd * 2
+  implicitWidth: 300
+  implicitHeight: inner.implicitHeight + Theme.spaceMd * 2
 
   anchors { top: true; left: true }
   margins.top: PopupPositioner.belowBar()
@@ -25,297 +27,191 @@ PanelWindow {
   mask: Region { item: bg }
 
   property Item anchorItem: null
-  property real popupX: PopupPositioner.anchorRightX(anchorItem, batteryPopup.width, batteryPopup.screen ? batteryPopup.screen.width : 0)
+  property real popupX: PopupPositioner.anchorRightX(anchorItem, battPopup.width, battPopup.screen ? battPopup.screen.width : 0)
 
-  function _recalcPopupX() {
-    popupX = PopupPositioner.anchorRightX(anchorItem, batteryPopup.width, batteryPopup.screen ? batteryPopup.screen.width : 0)
-  }
+  readonly property string stateLabel: BatteryService.charging ? "CHARGING"
+    : BatteryService.fullyCharged ? "FULLY CHARGED"
+    : BatteryService.discharging ? "DRAINING" : "IDLE"
 
-  onWidthChanged: _recalcPopupX()
-  onScreenChanged: _recalcPopupX()
+  readonly property color stateColor: BatteryService.lowBattery ? Theme.error
+    : BatteryService.charging ? Theme.success : Theme.warning
 
-  property real animFrame: 0
-  NumberAnimation on animFrame {
-    id: chargeAnim
-    from: 0; to: 1; duration: Theme.animationSlow * 3; loops: Animation.Infinite
-    running: false
-  }
-
-  onVisibleChanged: {
-    if (visible) { _recalcPopupX(); chargeAnim.start() }
-    else chargeAnim.stop()
-  }
-
-  HyprlandFocusGrab {
-    windows: [batteryPopup]
-    active: batteryPopup.visible
-    onCleared: batteryPopup.visible = false
-  }
-
-  function toggle(): void { visible = !visible }
+  readonly property string forecast: BatteryService.charging
+    ? (BatteryService.timeToFull > 0 ? Helpers.formatDurationHm(BatteryService.timeToFull) : "ESTIMATING\u2026")
+    : BatteryService.discharging
+      ? (BatteryLabService.smartTimeToEmpty > 0 ? _dur(BatteryLabService.smartTimeToEmpty) : "ESTIMATING\u2026")
+      : "ON AC POWER"
 
   function _dur(sec: real): string {
     if (sec === undefined || sec === null || sec < 0) return "\u2014"
     return Helpers.formatDurationHm(sec)
   }
 
-  Timer {
-    id: leaveTimer
-    interval: 2000
-    onTriggered: batteryPopup.visible = false
+  function _recalcPopupX() {
+    popupX = PopupPositioner.anchorRightX(anchorItem, battPopup.width, battPopup.screen ? battPopup.screen.width : 0)
+  }
+  onWidthChanged: _recalcPopupX()
+  onScreenChanged: _recalcPopupX()
+  onVisibleChanged: if (visible) _recalcPopupX()
+
+  function toggle(): void { visible = !visible }
+
+  IpcHandler {
+    target: "battery"
+    function toggle(): void { battPopup.toggle() }
   }
 
+  HyprlandFocusGrab {
+    windows: [battPopup]
+    active: battPopup.visible
+    onCleared: battPopup.visible = false
+  }
+
+  Timer { id: leaveTimer; interval: 2500; onTriggered: battPopup.visible = false }
   HoverHandler {
     onHoveredChanged: {
       if (hovered) leaveTimer.stop()
-      else if (batteryPopup.visible) leaveTimer.restart()
+      else if (battPopup.visible) leaveTimer.restart()
     }
   }
 
   Surface {
     id: bg
     anchors.fill: parent
+    radius: Theme.radiusLarge
+    antialiasing: true
     color: Qt.rgba(Theme.background.r, Theme.background.g, Theme.background.b,
-                   Theme.blurEnabled ? 0.78 : 0.9)
+                   Theme.blurEnabled ? 0.84 : 0.92)
 
     Column {
-      id: contentCol
+      id: inner
       anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: Theme.spaceMd }
-      spacing: Theme.spaceSm
+      spacing: Theme.spaceXs
 
-      // ── Header: status + date ───────────────────────────────────
+      // ── Header with readable settings button ───────
       RowLayout {
         width: parent.width
-        spacing: Theme.spaceXs
-
-        Rectangle {
-          width: 6; height: 6; radius: 3
-          color: BatteryService.charging ? Theme.success :
-                 BatteryService.lowBattery ? Theme.error : Theme.accent
-          Layout.alignment: Qt.AlignVCenter
-        }
-
-        Text {
-          text: BatteryService.charging ? "CHARGING" :
-                BatteryService.discharging ? "DISCHARGING" : "FULL"
-          color: Theme.textSecondary
-          font.pixelSize: Theme.fontSizeMicro
-          font.family: Theme.fontFamilyMono
-          font.letterSpacing: 0.1
-          Layout.fillWidth: true
-        }
-
-        Text {
-          text: DateTimeService.format("ddd d MMM  \u00b7  HH:mm").toUpperCase()
+        Row {
+          spacing: 6
+          anchors.verticalCenter: parent.verticalCenter
+          Rectangle { width: 5; height: 5; radius: 3; color: Theme.accent; anchors.verticalCenter: parent.verticalCenter }
+          Text {
+          text: "BATTERY"
           color: Theme.textDisabled
           font.pixelSize: Theme.fontSizeMicro
           font.family: Theme.fontFamilyMono
-          font.letterSpacing: 0.04
+          font.letterSpacing: 0.14
+          }
+        }
+        Item { Layout.fillWidth: true }
+        Button {
+          shape: "icon"
+          icon: "gear"
+          size: "sm"
+          width: 30; height: 30
+          showBackground: false
+          onClicked: {
+            battPopup.visible = false
+            IpcService.navigatePanel("settings", "power")
+          }
         }
       }
 
-      // ── Ring gauge ──────────────────────────────────────────────
+      // ── Selector-style status rows first ───────────
       Item {
-        width: 156
-        height: 156
-        anchors.horizontalCenter: parent.horizontalCenter
-
-        Canvas {
-          id: ring
+        width: parent.width
+        height: 34
+        RowLayout {
           anchors.fill: parent
-          property real pct: BatteryService.percentage / 100
-          property bool charging: BatteryService.charging
-          property real anim: batteryPopup.animFrame
-          onPctChanged: requestPaint()
-          onChargingChanged: requestPaint()
-          onAnimChanged: requestPaint()
-
-          onPaint: {
-            var ctx = getContext("2d")
-            ctx.reset()
-            var cx = width / 2, cy = height / 2, r = 62, lw = 8
-            var col = pct < 0.2 ? Theme.error : pct < 0.5 ? Theme.warning : Theme.success
-
-            // Track.
-            ctx.beginPath()
-            ctx.arc(cx, cy, r, 0, Math.PI * 2)
-            ctx.lineWidth = lw
-            ctx.strokeStyle = Theme.backgroundTertiary
-            ctx.stroke()
-
-            // Subtle quarter ticks.
-            for (var k = 0; k < 12; k++) {
-              var a = -Math.PI / 2 + k * Math.PI / 6
-              var x1 = cx + Math.cos(a) * (r - lw / 2 - 5)
-              var y1 = cy + Math.sin(a) * (r - lw / 2 - 5)
-              var x2 = cx + Math.cos(a) * (r - lw / 2 - 9)
-              var y2 = cy + Math.sin(a) * (r - lw / 2 - 9)
-              ctx.beginPath()
-              ctx.moveTo(x1, y1); ctx.lineTo(x2, y2)
-              ctx.lineWidth = 1
-              ctx.strokeStyle = Qt.alpha(Theme.borderVisible, 0.7)
-              ctx.stroke()
-            }
-
-            // Arc.
-            var start = -Math.PI / 2
-            var end = start + Math.PI * 2 * Math.max(0.004, Math.min(1, pct))
-            var grad = ctx.createLinearGradient(0, 0, width, height)
-            grad.addColorStop(0, col)
-            grad.addColorStop(1, Qt.lighter(col, 1.35))
-            ctx.beginPath()
-            ctx.arc(cx, cy, r, start, end)
-            ctx.lineWidth = lw
-            ctx.lineCap = "round"
-            ctx.strokeStyle = grad
-            ctx.stroke()
-
-            // Charging head pulse.
-            if (charging) {
-              var hx = cx + Math.cos(end) * r
-              var hy = cy + Math.sin(end) * r
-              ctx.beginPath()
-              ctx.arc(hx, hy, 12 + Math.sin(anim * Math.PI * 2) * 4, 0, Math.PI * 2)
-              ctx.fillStyle = Qt.rgba(col.r, col.g, col.b, 0.14)
-              ctx.fill()
-              ctx.beginPath()
-              ctx.arc(hx, hy, 4.5, 0, Math.PI * 2)
-              ctx.fillStyle = col
-              ctx.fill()
-            }
+          spacing: Theme.spaceSm
+          Rectangle {
+            Layout.preferredWidth: 26; Layout.preferredHeight: 26
+            radius: Theme.radiusSmall
+            color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.10)
+            border.width: 1
+            border.color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.45)
+            Icon { anchors.centerIn: parent; source: Icons.get("bolt"); size: 14; color: Theme.accent }
           }
-
-          Component.onCompleted: requestPaint()
+          Text {
+            Layout.fillWidth: true
+            text: battPopup.stateLabel.toUpperCase() + "  \u00b7  " + (BatteryService.modelName || "BATTERY").toUpperCase()
+            color: Theme.textDisplay
+            font.pixelSize: Theme.fontSizeCaption
+            font.family: Theme.fontFamilyMono
+            elide: Text.ElideRight
+          }
+          Text { text: Math.round(BatteryService.energy) + " Wh"; color: Theme.textDisabled; font.pixelSize: Theme.fontSizeMicro; font.family: Theme.fontFamilyMono }
         }
+      }
+
+      // ── Stats on a raised surface ──────────────────
+      Surface {
+        width: parent.width
+        implicitHeight: statsCol.implicitHeight + Theme.spaceSm * 2
+        level: 2
+        bordered: false
+        radius: Theme.radiusMedium
+        padding: Theme.spaceSm
 
         Column {
-          anchors.centerIn: parent
-          spacing: 0
+          id: statsCol
+          anchors.fill: parent
+          spacing: Theme.spaceXs
+
+          // ── State + compact number, no bar ──────────────
+          Text {
+            text: BatteryService.charging ? "CHARGING" : BatteryService.discharging ? "DRAINING" : "IDLE"
+            color: battPopup.stateColor
+            font.pixelSize: Theme.fontSizeMicro
+            font.family: Theme.fontFamilyMono
+            font.letterSpacing: 0.1
+          }
 
           Row {
-            anchors.horizontalCenter: parent.horizontalCenter
-            spacing: 2
-
+            spacing: 3
             Text {
               text: Math.round(BatteryService.percentage)
-              color: Theme.textDisplay
-              font.pixelSize: Theme.fontSizeDisplayLarge
+              color: BatteryService.lowBattery ? Theme.error : Theme.accent
+              font.pixelSize: Theme.fontSizeTitle
               font.family: Theme.fontFamilyDisplay
               font.weight: Font.DemiBold
             }
-
             Text {
               text: "%"
               color: Theme.textDisabled
               font.pixelSize: Theme.fontSizeCaption
               font.family: Theme.fontFamilyMono
               anchors.bottom: parent.bottom
-              anchors.bottomMargin: 6
+              anchors.bottomMargin: 3
             }
           }
 
-          Text {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: BatteryService.energy > 0 ? BatteryService.energy.toFixed(0) + " Wh" : ""
-            color: Theme.textDisabled
-            font.pixelSize: Theme.fontSizeMicro
-            font.family: Theme.fontFamilyMono
-            visible: text !== ""
+          // ── Details ─────────────────────────────────────
+          RowLayout {
+            width: parent.width
+            Text { text: "FORECAST"; color: Theme.textDisabled; font.pixelSize: Theme.fontSizeMicro; font.family: Theme.fontFamilyMono; Layout.fillWidth: true }
+            Text { text: battPopup.forecast; color: Theme.textPrimary; font.pixelSize: Theme.fontSizeCaption; font.family: Theme.fontFamilyMono; font.weight: Font.DemiBold }
+          }
+          RowLayout {
+            width: parent.width
+            Text { text: "SINCE 90%"; color: Theme.textDisabled; font.pixelSize: Theme.fontSizeMicro; font.family: Theme.fontFamilyMono; Layout.fillWidth: true }
+            Text { text: battPopup._dur(BatteryLabService.since90); color: Theme.textPrimary; font.pixelSize: Theme.fontSizeCaption; font.family: Theme.fontFamilyMono; font.weight: Font.DemiBold }
+          }
+          RowLayout {
+            width: parent.width
+            Text { text: "POWER"; color: Theme.textDisabled; font.pixelSize: Theme.fontSizeMicro; font.family: Theme.fontFamilyMono; Layout.fillWidth: true }
+            Text {
+              text: Math.abs(BatteryService.changeRate) > 0 ? Helpers.formatWatts(BatteryService.changeRate) : "\u2014"
+              color: Theme.textPrimary; font.pixelSize: Theme.fontSizeCaption; font.family: Theme.fontFamilyMono; font.weight: Font.DemiBold
+            }
+          }
+          RowLayout {
+            width: parent.width
+            Text { text: "TYPICAL"; color: Theme.textDisabled; font.pixelSize: Theme.fontSizeMicro; font.family: Theme.fontFamilyMono; Layout.fillWidth: true }
+            Text { text: battPopup._dur(BatteryLabService.typicalEndurance); color: Theme.textPrimary; font.pixelSize: Theme.fontSizeCaption; font.family: Theme.fontFamilyMono; font.weight: Font.DemiBold }
           }
         }
       }
-
-      // ── Forecast headline ───────────────────────────────────────
-      Column {
-        anchors.horizontalCenter: parent.horizontalCenter
-        spacing: Theme.space2
-
-        Text {
-          anchors.horizontalCenter: parent.horizontalCenter
-          text: BatteryService.discharging
-            ? _dur(BatteryLabService.smartTimeToEmpty)
-            : BatteryService.charging ? _dur(BatteryService.timeToFull) : "\u2014"
-          color: BatteryService.lowBattery ? Theme.error : Theme.textDisplay
-          font.pixelSize: Theme.fontSizeTitle
-          font.family: Theme.fontFamilyDisplay
-          font.weight: Font.DemiBold
-        }
-
-        Text {
-          anchors.horizontalCenter: parent.horizontalCenter
-          text: BatteryService.charging ? "UNTIL FULL" :
-                BatteryService.discharging ? "SMART TIME TO EMPTY" : "FULLY CHARGED"
-          color: Theme.textDisabled
-          font.pixelSize: Theme.fontSizeMicro
-          font.family: Theme.fontFamilyMono
-          font.letterSpacing: 0.08
-        }
-      }
-
-      Rectangle {
-        width: parent.width
-        height: 1
-        color: Theme.borderVisible
-        opacity: 0.5
-      }
-
-      // ── Three quiet metrics ─────────────────────────────────────
-      RowLayout {
-        width: parent.width
-        spacing: Theme.spaceXs
-
-        Metric {
-          label: "SINCE 90%"
-          value: _dur(BatteryLabService.since90)
-        }
-        Metric {
-          label: "SESSION"
-          value: BatteryLabService.sessionWh > 0 ? BatteryLabService.sessionWh.toFixed(1) + " Wh" : "\u2014"
-        }
-        Metric {
-          label: "TYPICAL"
-          value: _dur(BatteryLabService.typicalEndurance)
-        }
-      }
-
-      // ── Footer ──────────────────────────────────────────────────
-      Text {
-        width: parent.width
-        text: (BatteryService.modelName || "BATTERY").toUpperCase() + "  \u00b7  " +
-              (BatteryService.healthSupported ? Math.round(BatteryService.healthPercentage) + "% HEALTH" : "HEALTH N/A") +
-              "  \u00b7  " + (Math.abs(BatteryService.changeRate) > 0
-                ? Helpers.formatWatts(BatteryService.changeRate) : "IDLE")
-        color: Theme.textDisabled
-        font.pixelSize: Theme.fontSizeMicro
-        font.family: Theme.fontFamilyMono
-        elide: Text.ElideMiddle
-        horizontalAlignment: Text.AlignHCenter
-      }
-    }
-  }
-
-  component Metric: Column {
-    property string label: ""
-    property string value: ""
-    Layout.fillWidth: true
-    spacing: Theme.space2
-
-    Text {
-      anchors.horizontalCenter: parent.horizontalCenter
-      text: label
-      color: Theme.textDisabled
-      font.pixelSize: Theme.fontSizeMicro
-      font.family: Theme.fontFamilyMono
-      font.letterSpacing: 0.06
-    }
-
-    Text {
-      anchors.horizontalCenter: parent.horizontalCenter
-      text: value
-      color: Theme.textPrimary
-      font.pixelSize: Theme.fontSizeCaption
-      font.family: Theme.fontFamilyMono
-      font.weight: Font.DemiBold
     }
   }
 }

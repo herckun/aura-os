@@ -92,8 +92,17 @@ Singleton {
   readonly property int _maxSessions: 200
 
   // ── Sampling ────────────────────────────────────────────────────
+  // Warm-up samples every 6s until we have a real estimate, then settle into
+  // the profile-scaled cadence. Guarantees a number within seconds, not minutes.
   Timer {
-    interval: PerformanceService.scaleInterval(30000)
+    interval: 6000
+    repeat: true
+    running: lab._loaded && BatteryService.discharging && lab._drainPctH <= 0
+    onTriggered: lab._sample()
+  }
+
+  Timer {
+    interval: PerformanceService.scaleInterval(15000)
     repeat: true
     triggeredOnStart: true
     running: lab._loaded && BatteryService.hasBattery
@@ -279,6 +288,15 @@ Singleton {
     _refreshChart()
   }
 
+  // Last-resort estimate when there is no usable history and no UPower value.
+  function _fallbackTte(): real {
+    if (BatteryService.timeToEmpty > 0) return BatteryService.timeToEmpty
+    var w = Math.abs(BatteryService.changeRate)
+    if (BatteryService.energy > 0 && w > 0.1)
+      return BatteryService.energy / w * 3600
+    return 0
+  }
+
   function _recomputeRate(): void {
     var arr = _samples
     var rates = []
@@ -295,12 +313,18 @@ Singleton {
       if (dp > 0 && dt > 0) rates.push(dp * 3600 / dt)
     }
     if (rates.length === 0) {
-      _drainPctH = 0
-      _drainWatts = 0
+      // Percentage only has 1% resolution, so short samples often show no
+      // change. Use the instantaneous power draw immediately instead of
+      // waiting minutes for enough history to accumulate.
+      var w = Math.abs(BatteryService.changeRate)
+      _drainWatts = w
+      _drainPctH = (BatteryService.energyCapacity > 0 && w > 0.1)
+        ? w / BatteryService.energyCapacity * 100 : 0
       _confidence = 0
-      _smartTte = 0
+      _smartTte = _fallbackTte()
       return
     }
+
     var med = _median(rates)
     var devs = []
     for (var j = 0; j < rates.length; j++) devs.push(Math.abs(rates[j] - med))
@@ -309,7 +333,21 @@ Singleton {
     _confidence = Math.max(0, Math.min(1, 1 - (mad / Math.max(1, med)) * 1.5))
     _drainWatts = BatteryService.energyCapacity > 0
       ? BatteryService.energyCapacity * med / 100 : 0
-    _smartTte = med > 0.2 ? BatteryService.percentage / med * 3600 : 0
+
+    // Blend three independent estimates, weighting our history-derived median
+    // by how stable it is. UPower and the energy/current ratio act as anchors
+    // while history is thin or noisy.
+    var historical = med > 0.2 ? BatteryService.percentage / med * 3600 : 0
+    var upower = BatteryService.timeToEmpty > 0 ? BatteryService.timeToEmpty : 0
+    var energy = (BatteryService.energy > 0 && Math.abs(BatteryService.changeRate) > 0.1)
+      ? BatteryService.energy / Math.abs(BatteryService.changeRate) * 3600 : 0
+
+    var weighted = 0
+    var total = 0
+    if (historical > 0) { weighted += historical * (0.4 + _confidence * 0.6); total += 0.4 + _confidence * 0.6 }
+    if (upower > 0) { weighted += upower * 0.4; total += 0.4 }
+    if (energy > 0) { weighted += energy * 0.3; total += 0.3 }
+    _smartTte = total > 0 ? weighted / total : _fallbackTte()
   }
 
   function _recomputeAnchors(): void {

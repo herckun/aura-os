@@ -126,7 +126,7 @@ PanelWindow {
     radius: Theme.radiusLarge
     antialiasing: true
     color: Qt.rgba(Theme.background.r, Theme.background.g, Theme.background.b,
-                   Theme.blurEnabled ? 0.78 : 0.9)
+                   Theme.blurEnabled ? 0.84 : 0.92)
 
     Column {
       id: contentCol

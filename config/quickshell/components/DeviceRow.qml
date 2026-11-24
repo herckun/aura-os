@@ -24,20 +24,33 @@ Rectangle {
   property bool busy: false
   property string busyLabel: "CONNECTING"
 
+  // Compact/tiled styling shared with the status tooltips.
+  property bool compact: false
+  property string valueLabel: ""
+  property color valueColor: Theme.textDisabled
+  property bool showActiveLabel: true
+  property int cursorShape: Qt.PointingHandCursor
+
   signal clicked()
   signal toggled(bool checked)
   signal actionClicked()
   signal secondaryActionClicked()
 
-  height: Theme.controlHeight + Theme.spaceSm
+  height: root.compact ? 34 : Theme.controlHeight + Theme.spaceSm
   radius: Theme.radiusSmall
   antialiasing: true
   color: hoverArea.containsMouse ? Theme.controlBackgroundHover : "transparent"
+
+  Behavior on color {
+    enabled: Theme.animationsEnabled
+    ColorAnimation { duration: Theme.animationFast }
+  }
 
   MouseArea {
     id: hoverArea
     anchors.fill: parent
     hoverEnabled: true
+    cursorShape: root.cursorShape
     z: -1
     onClicked: root.clicked()
   }
@@ -46,10 +59,23 @@ Rectangle {
     anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: Theme.spaceSm }
     spacing: Theme.spaceSm
 
-    Icon {
-      source: Icons.get(root.icon)
-      size: 11
-      color: root.active ? Theme.accent : Theme.textSecondary
+    // Icon tile — active rows are tinted with the accent.
+    Rectangle {
+      visible: root.icon !== ""
+      Layout.preferredWidth: 26
+      Layout.preferredHeight: 26
+      radius: Theme.radiusSmall
+      antialiasing: true
+      color: root.active ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.10) : Theme.backgroundTertiary
+      border.width: 1
+      border.color: root.active ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.45) : Theme.borderVisible
+
+      Icon {
+        anchors.centerIn: parent
+        source: Icons.get(root.icon)
+        size: root.compact ? 14 : 11
+        color: root.active ? Theme.accent : (root.compact ? Theme.textDisabled : Theme.textSecondary)
+      }
     }
 
     Column {
@@ -58,10 +84,12 @@ Rectangle {
 
       Text {
         width: parent.width
-        text: root.name
-        color: root.active ? Theme.accent : Theme.textPrimary
+        text: root.compact ? root.name.toUpperCase() : root.name
+        color: root.compact
+          ? (root.active ? Theme.textDisplay : hoverArea.containsMouse ? Theme.textPrimary : Theme.textDisabled)
+          : (root.active ? Theme.accent : Theme.textPrimary)
         font.pixelSize: Theme.fontSizeCaption
-        font.family: Theme.fontFamilyMono
+        font.family: root.compact ? Theme.fontFamilyMono : Theme.fontFamily
         elide: Text.ElideRight
       }
 
@@ -75,6 +103,17 @@ Rectangle {
       }
     }
 
+    // Trailing value (volume, signal, etc.) used by the status tooltips.
+    Text {
+      visible: root.valueLabel !== ""
+      text: root.valueLabel
+      color: root.valueColor
+      font.pixelSize: Theme.fontSizeMicro
+      font.family: Theme.fontFamilyMono
+      font.weight: root.active ? Font.DemiBold : Font.Normal
+      Layout.alignment: Qt.AlignVCenter
+    }
+
     Item {
       visible: root.meter >= 0
       Layout.alignment: Qt.AlignVCenter
@@ -86,7 +125,7 @@ Rectangle {
         spacing: 2
 
         Repeater {
-          model: 4
+          model: root.meter >= 0 ? 4 : 0
 
           Rectangle {
             required property int index
@@ -94,7 +133,7 @@ Rectangle {
             height: 4 + index * 3
             radius: 1
             antialiasing: true
-            anchors.bottom: parent.bottom
+            anchors.bottom: parent ? parent.bottom : 0
             color: root.active ? Theme.accent : Theme.textSecondary
             opacity: root.meter >= [15, 40, 65, 85][index] ? 1 : 0.25
           }
@@ -111,7 +150,7 @@ Rectangle {
     }
 
     Text {
-      visible: root.active && !root.showToggle && !root.showAction && !root.busy
+      visible: root.showActiveLabel && root.active && !root.showToggle && !root.showAction && !root.busy && root.valueLabel === ""
       text: "ACTIVE"
       color: Theme.accent
       font.pixelSize: Theme.fontSizeMicro
@@ -136,7 +175,6 @@ Rectangle {
         font.pixelSize: Theme.fontSizeMicro
         font.family: Theme.fontFamilyMono
         font.letterSpacing: 0.06
-        Layout.alignment: Qt.AlignVCenter
       }
     }
 

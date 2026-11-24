@@ -32,7 +32,7 @@ Singleton {
   property string lastConnectionType: ""
   property string lastError: ""
 
-  property bool liveStatsEnabled: false
+  property bool liveStatsEnabled: true
   property real downRate: -1
   property real upRate: -1
   property int pingMs: -1

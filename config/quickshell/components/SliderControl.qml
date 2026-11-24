@@ -23,6 +23,7 @@ Column {
     property string iconName: ""
     property color iconColor: Theme.textSecondary
     property bool compact: false
+    property bool showHeader: true
     signal moved(real newValue)
     signal iconClicked()
 
@@ -68,6 +69,7 @@ Column {
 
     // ── Label row ──────────────────────────────────────────────────
     Row {
+        visible: root.showHeader
         width: parent.width
 
         Row {

@@ -54,6 +54,7 @@ Slider 1.0 Slider.qml
 Sparkline 1.0 Sparkline.qml
 StatusChip 1.0 StatusChip.qml
 WeatherScene 1.0 WeatherScene.qml
+TempCurve 1.0 TempCurve.qml
 Spinner 1.0 Spinner.qml
 StatCard 1.0 StatCard.qml
 StepperControl 1.0 StepperControl.qml
