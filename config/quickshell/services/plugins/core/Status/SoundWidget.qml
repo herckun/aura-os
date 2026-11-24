@@ -7,6 +7,8 @@ import "../../../../components"
 Item {
   id: root
 
+  readonly property bool muted: AudioService.muted || AudioService.volume === 0
+
   MouseArea {
     anchors.fill: parent
     cursorShape: Qt.PointingHandCursor
@@ -22,29 +24,14 @@ Item {
     anchorItem: root
   }
 
-  implicitWidth: row.width
+  implicitWidth: 20
   implicitHeight: 22
 
-  Row {
-    id: row
-    anchors.verticalCenter: parent.verticalCenter
-    spacing: Theme.spaceXs
-
-    Icon {
-      source: Icons.get(AudioService.muted || AudioService.volume === 0 ? "volume-mute"
-        : AudioService.volume > 0.5 ? "speaker-low" : "speaker-high")
-      size: 13
-      color: AudioService.muted ? Theme.textDisabled : Theme.textPrimary
-      anchors.verticalCenter: parent.verticalCenter
-    }
-
-    Text {
-      text: AudioService.muted ? "MUTE" : Math.round(AudioService.volume * 100) + "%"
-      color: AudioService.muted ? Theme.textDisabled : Theme.textPrimary
-      font.pixelSize: Theme.fontSizeCaption
-      font.family: Theme.fontFamilyMono
-      font.letterSpacing: 0.04
-      anchors.verticalCenter: parent.verticalCenter
-    }
+  Icon {
+    anchors.centerIn: parent
+    source: Icons.get(root.muted ? "volume-mute"
+      : AudioService.volume > 0.5 ? "speaker-low" : "speaker-high")
+    size: 14
+    color: root.muted ? Theme.textDisabled : Theme.textSecondary
   }
 }

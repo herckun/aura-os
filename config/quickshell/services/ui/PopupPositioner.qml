@@ -4,6 +4,9 @@ import Quickshell
 import "../../core"
 import "../../styles"
 
+// Anchors now live in separate shelf windows, so local coordinates are not
+// screen coordinates. mapToGlobal is the reliable way across all of them.
+
 Singleton {
     id: root
 
@@ -37,6 +40,12 @@ Singleton {
     function mapAnchorGlobalPos(anchorItem: Item): var {
         if (!anchorItem)
             return null;
+        if (anchorItem.mapToGlobal) {
+            try {
+                var gp = anchorItem.mapToGlobal(Qt.point(0, 0));
+                if (gp) return { x: gp.x, y: gp.y };
+            } catch (e) {}
+        }
         if (anchorItem.mapToItem) {
             try {
                 var pos = anchorItem.mapToItem(null, 0, 0);
@@ -72,7 +81,7 @@ Singleton {
     function aboveItem(anchorItem: Item, popupHeight: real, gap: real): real {
         if (!anchorItem)
             return 0;
-        var pos = anchorItem.QsWindow?.mapFromItem(anchorItem, 0, 0);
+        var pos = root.mapAnchorGlobalPos(anchorItem);
         if (!pos)
             return 0;
         var y = pos.y - popupHeight - (gap || popupGap);

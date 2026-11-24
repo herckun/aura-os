@@ -48,9 +48,9 @@ Column {
   }
 
   // ── Areas ───────────────────────────────────────
-  readonly property var areas: [
-    { key: "bar", label: "Bar", icon: "workspaces", kind: "bar",
-      locations: ["bar_left", "bar_center", "bar_right"] },
+  property var areas: [
+    { key: "bar", label: "Shelves", icon: "workspaces", kind: "bar",
+      locations: ShelfService.locations },
     { key: "controlcenter", label: "Control Center", icon: "controlcenter", kind: "zones", align: "right",
       locations: ["controlcenter_row"],
       zones: [
@@ -84,6 +84,10 @@ Column {
   }
 
   // ── Model helpers ───────────────────────────────
+  function itemsFor(location: string): var {
+    return PluginService.itemsForLocation(location)
+  }
+
   function enabledFor(location: string): var {
     var _p = PluginService.plugins
     var _e = Store.plugins.enabled
@@ -235,7 +239,7 @@ Column {
     BarPreview {
       dragLayer: chipDragLayer
       selectedId: root.selectedId
-      modelFor: root.enabledFor
+      modelFor: root.itemsFor
       onChipClicked: (pluginId, location) => root.select(pluginId, location)
       onDropRequested: (pluginId, fromLocation, toLocation, index) => root.applyDrop(pluginId, fromLocation, toLocation, index)
     }

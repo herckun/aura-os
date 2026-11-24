@@ -51,7 +51,11 @@ Singleton {
 
         if (entry.on) {
           if (!byLocation[entry.loc]) byLocation[entry.loc] = []
-          byLocation[entry.loc].push({ id: p.id, order: entry.spec.order !== undefined ? entry.spec.order : 100 })
+          byLocation[entry.loc].push({
+            id: p.id,
+            order: entry.spec.order !== undefined ? entry.spec.order : 100,
+            group: entry.spec.group || "center"
+          })
         }
 
         if (entry.on && entry.loc === "desktop")
@@ -74,6 +78,31 @@ Singleton {
       })
       order[location] = byLocation[location].map(function(e) { return e.id })
     }
+
+    // The shelf layout comes entirely from manifest declarations: each plugin
+    // on shelf_top carries a `group` (left / center / right). Flex spacers
+    // between non-empty groups create the satellite clusters.
+    var byGroup = ({ left: [], center: [], right: [] })
+    var topEntries = byLocation["shelf_top"] || []
+    for (var ti = 0; ti < topEntries.length; ti++) {
+      var e = topEntries[ti]
+      var g = byGroup[e.group] || byGroup.center
+      g.push(e.id)
+    }
+    var topOrder = []
+    var groupKeys = ["left", "center", "right"]
+    for (var gi = 0; gi < groupKeys.length; gi++) {
+      var ids = byGroup[groupKeys[gi]]
+      if (ids.length === 0) continue
+      if (topOrder.length > 0) topOrder.push("spacer:flex:" + gi)
+      for (var k = 0; k < ids.length; k++)
+        if (topOrder.indexOf(ids[k]) < 0) topOrder.push(ids[k])
+    }
+    order["shelf_top"] = topOrder
+
+    if (!order["shelf_bl"]) order["shelf_bl"] = []
+    if (!order["shelf_bc"]) order["shelf_bc"] = []
+    if (!order["shelf_br"]) order["shelf_br"] = []
 
     Store.plugins.enabled = enabled
     Store.plugins.order = order

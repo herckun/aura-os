@@ -22,8 +22,8 @@ BasePlugin {
     name: "Workspaces",
     description: "Workspace indicators and window title",
     icon: "grid",
-    locations: ["bar_left"],
-    defaultLayout: { "bar_left": { order: 10 } },
+    locations: ["shelf_top"],
+    defaultLayout: { "shelf_top": { order: 10, group: "left" } },
     settings: []
   })
 
@@ -55,55 +55,24 @@ BasePlugin {
   // ── Lifecycle ────────────────────────────────────────────────────
 
   // ── UI components ────────────────────────────────────────────────
-  readonly property bool _pill: AppearanceService.barSeparatorStyle === "background"
-
+  // Workspace dots and a single readable title — no pills or dividers.
   property Component barComponent: Row {
-    spacing: root._pill ? Theme.spaceXs : Theme.spaceSm
+    spacing: Theme.spaceMd
 
     WorkspacesWidget { anchors.verticalCenter: parent.verticalCenter }
 
-    Divider {
-      visible: !root._pill
-      vertical: true; height: 18
+    Text {
       anchors.verticalCenter: parent.verticalCenter
-    }
-
-    BarItem {
-      anchors.verticalCenter: parent.verticalCenter
-      pillMode: root._pill
-      centered: false
-      width: 200 + (root._pill ? Theme.spaceSm * 2 + 16 : 0)
-
-      Row {
-        anchors.verticalCenter: parent.verticalCenter
-        spacing: Theme.controlSpacing
-
-        Text {
-          text: {
-            var c = HyprlandService.activeClient
-            return c && c.class ? c.class : ""
-          }
-          color: Theme.textSecondary
-          font.pixelSize: Theme.fontSizeCaption
-          font.family: Theme.fontFamilyMono
-          font.letterSpacing: 0.04
-          visible: text !== ""
-          anchors.verticalCenter: parent.verticalCenter
-        }
-
-        Text {
-          id: titleText
-          anchors.verticalCenter: parent.verticalCenter
-          width: 180
-          text: getActiveClientTitle()
-          color: Theme.textPrimary
-          font.pixelSize: Theme.fontSizeCaption
-          font.family: Theme.fontFamilyMono
-          font.letterSpacing: 0.04
-          elide: Text.ElideRight
-          maximumLineCount: 1
-        }
+      text: {
+        var t = getActiveClientTitle()
+        return t.length > 10 ? t.substring(0, 10) + "\u2026" : t
       }
+      color: Theme.textPrimary
+      font.pixelSize: Theme.fontSizeCaption
+      font.family: Theme.fontFamilyMono
+      font.weight: Font.Medium
+      font.letterSpacing: 0.08
+      maximumLineCount: 1
     }
   }
 }

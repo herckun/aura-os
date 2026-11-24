@@ -42,6 +42,7 @@ PluginHost 1.0 PluginHost.qml
 ProcessList 1.0 ProcessList.qml
 ProgressBar 1.0 ProgressBar.qml
 ResultRow 1.0 ResultRow.qml
+RingGauge 1.0 RingGauge.qml
 SectionHeader 1.0 SectionHeader.qml
 SectionLabel 1.0 SectionLabel.qml
 Section 1.0 Section.qml
@@ -51,6 +52,8 @@ SettingsMenuItem 1.0 SettingsMenuItem.qml
 SliderControl 1.0 SliderControl.qml
 Slider 1.0 Slider.qml
 Sparkline 1.0 Sparkline.qml
+StatusChip 1.0 StatusChip.qml
+WeatherScene 1.0 WeatherScene.qml
 Spinner 1.0 Spinner.qml
 StatCard 1.0 StatCard.qml
 StepperControl 1.0 StepperControl.qml

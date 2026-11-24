@@ -69,6 +69,8 @@ PanelWindow {
   Surface {
     id: bg
     anchors.fill: parent
+    color: Qt.rgba(Theme.background.r, Theme.background.g, Theme.background.b,
+                   Theme.blurEnabled ? 0.78 : 0.9)
     radius: Theme.radiusLarge
     antialiasing: true
   }
@@ -104,55 +106,72 @@ PanelWindow {
         }
       }
 
-      // ── Current output ─────────────────────────────
-      CollapsibleHeader {
+      // ── Hero ───────────────────────────────────────
+      RowLayout {
         width: parent.width
-        expanded: sndPopup.switching
-        onToggled: sndPopup.switching = !sndPopup.switching
+        spacing: Theme.spaceMd
 
-        Icon {
-          Layout.alignment: Qt.AlignVCenter
-          source: Icons.get(AudioService.muted ? "volume-mute" : "speaker-low")
-          size: 16
-          color: AudioService.muted ? Theme.textDisabled : Theme.textPrimary
+        RingGauge {
+          value: AudioService.muted ? 0 : AudioService.volume
+          color: AudioService.muted ? Theme.textDisabled : Theme.success
+          diameter: 78
+
+          Column {
+            anchors.centerIn: parent
+            spacing: 0
+            Text {
+              anchors.horizontalCenter: parent.horizontalCenter
+              text: AudioService.muted ? "M" : Math.round(AudioService.volume * 100)
+              color: Theme.textDisplay
+              font.pixelSize: Theme.fontSizeTitle
+              font.family: Theme.fontFamilyDisplay
+              font.weight: Font.DemiBold
+            }
+            Text {
+              anchors.horizontalCenter: parent.horizontalCenter
+              text: AudioService.muted ? "UTED" : "%"
+              color: Theme.textDisabled
+              font.pixelSize: Theme.fontSizeMicro
+              font.family: Theme.fontFamilyMono
+            }
+          }
         }
 
         Column {
           Layout.fillWidth: true
           spacing: Theme.space2
-
+          Text {
+            text: "NOW PLAYING THROUGH"
+            color: Theme.textDisabled
+            font.pixelSize: Theme.fontSizeMicro
+            font.family: Theme.fontFamilyMono
+            font.letterSpacing: 0.1
+          }
           Text {
             width: parent.width
-            text: AudioService.sinkName.toUpperCase()
-            color: Theme.textPrimary
+            text: (AudioService.sinkName || "DEFAULT").toUpperCase()
+            color: Theme.textDisplay
             font.pixelSize: Theme.fontSizeCaption
             font.family: Theme.fontFamilyMono
             font.weight: Font.DemiBold
-            font.letterSpacing: 0.04
             elide: Text.ElideRight
           }
-
           Text {
-            width: parent.width
-            text: AudioService.muted
-              ? "OUTPUT  ·  MUTED"
-              : "OUTPUT  ·  " + Math.round(AudioService.volume * 100) + "%"
-              + (AudioService.effectsActive ? "  ·  FX" : "")
-            color: Theme.textSecondary
+            text: AudioService.muted ? "MUTED"
+                : (AudioService.effectsActive ? "EFFECTS ACTIVE" : "OUTPUT ACTIVE")
+            color: AudioService.muted ? Theme.warning : Theme.success
             font.pixelSize: Theme.fontSizeMicro
             font.family: Theme.fontFamilyMono
             font.letterSpacing: 0.06
-            elide: Text.ElideRight
           }
         }
 
-        Rectangle {
-          Layout.alignment: Qt.AlignVCenter
-          width: 7
-          height: 7
-          radius: 3.5
-          antialiasing: true
-          color: AudioService.muted ? Theme.textDisabled : Theme.success
+        Button {
+          shape: "icon"
+          icon: "caret-down"
+          size: "xs"
+          showBackground: false
+          onClicked: sndPopup.switching = !sndPopup.switching
         }
       }
 

@@ -1,50 +1,59 @@
 import QtQuick
 import "../../../../styles"
 import "../../../../services"
+import "../../../../components"
 
 Item {
   id: root
-  implicitWidth: row.implicitWidth + 4
-  implicitHeight: 30
+  implicitWidth: row.implicitWidth
+  implicitHeight: 34
 
-  property bool hasData: WeatherService.hasData
-
-  opacity: hasData ? 1.0 : 0.0
-  Behavior on opacity {
-    enabled: Theme.animationsEnabled
-    NumberAnimation { duration: Theme.animationNormal }
-  }
-  visible: opacity > 0
+  readonly property bool ready: WeatherService.hasData
+  readonly property string iconGlyph: ready ? WeatherService.wmoIcon(WeatherService.weatherCode) : "◌"
+  readonly property string tempText: ready ? WeatherService.temp : "—"
+  readonly property string conditionText: ready ? WeatherService.weather.toUpperCase() : "NO DATA"
 
   Row {
     id: row
     anchors.verticalCenter: parent.verticalCenter
-    spacing: Theme.spaceXs + 2
+    spacing: Theme.spaceSm
 
-    Text {
+    Rectangle {
+      width: 26
+      height: 26
+      radius: Theme.radiusSmall
+      antialiasing: true
+      color: Theme.backgroundTertiary
       anchors.verticalCenter: parent.verticalCenter
-      text: WeatherService.wmoIcon(WeatherService.weatherCode)
-      color: Theme.textSecondary
-      font.pixelSize: Theme.fontSizeBody
-      font.family: Theme.fontFamilyMono
+
+      Text {
+        anchors.centerIn: parent
+        text: root.iconGlyph
+        color: Theme.textSecondary
+        font.pixelSize: 14
+        font.family: Theme.fontFamilyMono
+      }
     }
 
-    Text {
+    Column {
       anchors.verticalCenter: parent.verticalCenter
-      text: WeatherService.temp
-      color: Theme.textPrimary
-      font.pixelSize: Theme.fontSizeBody
-      font.family: Theme.fontFamilyMono
-      font.weight: Font.Medium
-    }
+      spacing: 0
 
-    Text {
-      anchors.verticalCenter: parent.verticalCenter
-      text: WeatherService.weather.toUpperCase()
-      color: Theme.textSecondary
-      font.pixelSize: Theme.fontSizeMicro
-      font.family: Theme.fontFamilyMono
-      font.letterSpacing: 0.06
+      Text {
+        text: root.tempText
+        color: Theme.textDisplay
+        font.pixelSize: Theme.fontSizeTitle
+        font.family: Theme.fontFamilyDisplay
+        font.weight: Font.DemiBold
+      }
+
+      Text {
+        text: root.conditionText
+        color: Theme.textSecondary
+        font.pixelSize: Theme.fontSizeMicro
+        font.family: Theme.fontFamilyMono
+        font.letterSpacing: 0.06
+      }
     }
   }
 
@@ -57,5 +66,6 @@ Item {
   WeatherTooltip {
     id: weatherTooltip
     anchorItem: root
+    bottomAnchor: true
   }
 }

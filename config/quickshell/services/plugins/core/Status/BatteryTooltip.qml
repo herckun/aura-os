@@ -75,6 +75,8 @@ PanelWindow {
   Surface {
     id: bg
     anchors.fill: parent
+    color: Qt.rgba(Theme.background.r, Theme.background.g, Theme.background.b,
+                   Theme.blurEnabled ? 0.78 : 0.9)
 
     Column {
       id: contentCol

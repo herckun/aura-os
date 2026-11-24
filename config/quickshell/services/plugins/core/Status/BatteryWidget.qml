@@ -1,43 +1,25 @@
 import QtQuick
 import Quickshell
 import "../../../../styles"
-import "../../../../services"
 import "../../../../core"
+import "../../../../services"
+import "../../../../components"
 
 Item {
   id: root
 
-  implicitWidth: contentRow.implicitWidth + 4
+  implicitWidth: 24
   implicitHeight: 22
   visible: BatteryService.hasBattery
 
-  Row {
-    id: contentRow
+  Icon {
     anchors.centerIn: parent
-    spacing: Theme.spaceXs + 2
-
-    Text {
-      text: BatteryService.percentage.toFixed(0)
-      color: BatteryService.lowBattery ? Theme.accent : Theme.textPrimary
-      font.pixelSize: Theme.fontSizeBody
-      font.family: Theme.fontFamilyMono
-      font.weight: Font.Medium
-    }
-
-    Text {
-      text: "%"
-      color: Theme.textSecondary
-      font.pixelSize: Theme.fontSizeCaption
-      font.family: Theme.fontFamilyMono
-    }
-
-    Text {
-      text: BatteryService.charging ? "↑" : (BatteryService.discharging ? "↓" : "─")
-      color: BatteryService.charging ? Theme.success : Theme.textSecondary
-      font.pixelSize: Theme.fontSizeCaption
-      font.family: Theme.fontFamilyMono
-      visible: BatteryService.hasBattery
-    }
+    source: Icons.get(BatteryService.charging ? "bolt"
+      : BatteryService.percentage < 20 ? "battery-low"
+      : BatteryService.percentage < 50 ? "battery-medium" : "battery-full")
+    size: 14
+    color: BatteryService.lowBattery ? Theme.error
+      : BatteryService.charging ? Theme.success : Theme.textSecondary
   }
 
   MouseArea {

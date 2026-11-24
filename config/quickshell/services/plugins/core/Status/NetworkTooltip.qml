@@ -25,6 +25,18 @@ PanelWindow {
   property Item anchorItem: null
   property real popupX: PopupPositioner.anchorRightX(anchorItem, netPopup.width, netPopup.screen ? netPopup.screen.width : 0)
   property bool switching: false
+  property var rateHistory: []
+
+  Timer {
+    interval: 1000
+    repeat: true
+    running: netPopup.visible && NetworkService.liveStatsEnabled
+    onTriggered: {
+      var h = netPopup.rateHistory.slice(-39)
+      h.push(Math.max(0, NetworkService.downRate))
+      netPopup.rateHistory = h
+    }
+  }
 
   function _recalcPopupX() {
     popupX = PopupPositioner.anchorRightX(anchorItem, netPopup.width, netPopup.screen ? netPopup.screen.width : 0)
@@ -90,6 +102,8 @@ PanelWindow {
   Surface {
     id: bg
     anchors.fill: parent
+    color: Qt.rgba(Theme.background.r, Theme.background.g, Theme.background.b,
+                   Theme.blurEnabled ? 0.78 : 0.9)
     radius: Theme.radiusLarge
     antialiasing: true
 
@@ -124,24 +138,44 @@ PanelWindow {
         }
       }
 
-      // ── Current connection ─────────────────────────
-      CollapsibleHeader {
+      // ── Hero ───────────────────────────────────────
+      RowLayout {
         width: parent.width
-        expanded: netPopup.switching
-        onToggled: netPopup.switching = !netPopup.switching
+        spacing: Theme.spaceMd
 
-        Icon {
-          Layout.alignment: Qt.AlignVCenter
-          source: Icons.get(NetworkService.online
-            ? (NetworkService.ethernetConnected ? "globe" : "wifi-high") : "wifi-off")
-          size: 16
-          color: NetworkService.online ? Theme.textPrimary : Theme.textDisabled
+        Item {
+          width: 78
+          height: 78
+          Layout.preferredWidth: 78
+          Layout.preferredHeight: 78
+
+          RingGauge {
+            anchors.fill: parent
+            value: NetworkService.online
+              ? (NetworkService.ethernetConnected ? 1 : NetworkService.signalStrength / 100) : 0
+            color: NetworkService.online ? Theme.success : Theme.textDisabled
+            diameter: 78
+
+            Icon {
+              anchors.centerIn: parent
+              source: Icons.get(NetworkService.online
+                ? (NetworkService.ethernetConnected ? "globe" : "wifi-high") : "wifi-off")
+              size: 24
+              color: NetworkService.online ? Theme.textDisplay : Theme.textDisabled
+            }
+          }
         }
 
         Column {
           Layout.fillWidth: true
           spacing: Theme.space2
-
+          Text {
+            text: NetworkService.online ? "CONNECTED TO" : "CONNECTION"
+            color: Theme.textDisabled
+            font.pixelSize: Theme.fontSizeMicro
+            font.family: Theme.fontFamilyMono
+            font.letterSpacing: 0.1
+          }
           Text {
             width: parent.width
             text: NetworkService.online
@@ -149,36 +183,30 @@ PanelWindow {
                   ? (NetworkService.ethernetConnection || "WIRED").toUpperCase()
                   : (NetworkService.primarySsid || "WI-FI").toUpperCase())
               : "OFFLINE"
-            color: NetworkService.online ? Theme.textPrimary : Theme.textDisabled
+            color: Theme.textDisplay
             font.pixelSize: Theme.fontSizeCaption
             font.family: Theme.fontFamilyMono
             font.weight: Font.DemiBold
-            font.letterSpacing: 0.04
             elide: Text.ElideRight
           }
-
           Text {
-            width: parent.width
             text: NetworkService.online
-              ? (NetworkService.ethernetConnected
-                  ? "ETHERNET  ·  CONNECTED"
-                  : "WIRELESS  ·  " + NetworkService.signalStrength + "% SIGNAL")
+              ? (NetworkService.ethernetConnected ? "WIRED  ·  LINK UP"
+                 : "WIRELESS  ·  " + NetworkService.signalStrength + "% SIGNAL")
               : "NO ACTIVE CONNECTION"
-            color: Theme.textSecondary
+            color: NetworkService.online ? Theme.success : Theme.textDisabled
             font.pixelSize: Theme.fontSizeMicro
             font.family: Theme.fontFamilyMono
             font.letterSpacing: 0.06
-            elide: Text.ElideRight
           }
         }
 
-        Rectangle {
-          Layout.alignment: Qt.AlignVCenter
-          width: 7
-          height: 7
-          radius: 3.5
-          antialiasing: true
-          color: NetworkService.online ? Theme.success : Theme.textDisabled
+        Button {
+          shape: "icon"
+          icon: "caret-down"
+          size: "xs"
+          showBackground: false
+          onClicked: netPopup.switching = !netPopup.switching
         }
       }
 

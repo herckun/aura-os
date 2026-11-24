@@ -1,7 +1,13 @@
 import QtQuick
 import QtQuick.Layouts
 import "../../../styles"
+import "../../../services"
+import "../../../components"
 
+/**
+ * Data-driven shelf editor. One row per shelf descriptor, generated from the
+ * same registry the running shell uses — no hardcoded zone list.
+ */
 Stage {
   id: root
 
@@ -14,40 +20,81 @@ Stage {
 
   Column {
     width: parent.width
-    spacing: Theme.spaceXs
+    spacing: Theme.spaceSm
 
-    Rectangle {
-      width: parent.width
-      height: zonesRow.implicitHeight + Theme.spaceXs * 2
-      radius: Theme.radiusMedium
-      antialiasing: true
-      color: Theme.panelBackground
-      border.width: Theme.borderWidth
-      border.color: Theme.borderVisible
+    Repeater {
+      model: ShelfService.shelves
 
-      RowLayout {
-        id: zonesRow
-        anchors.fill: parent
-        anchors.margins: Theme.spaceXs
+      delegate: Column {
+        id: shelfRow
+        required property var modelData
+        width: parent.width
         spacing: Theme.spaceXs
 
-        Repeater {
-          model: ["bar_left", "bar_center", "bar_right"]
+        Rectangle {
+          width: parent.width
+          height: shelfBody.implicitHeight + Theme.spaceMd * 2
+          radius: Theme.radiusMedium
+          antialiasing: true
+          color: Theme.panelBackground
+          border.width: Theme.borderWidth
+          border.color: Theme.borderVisible
 
-          delegate: DropZone {
-            required property string modelData
-            Layout.fillWidth: true
-            Layout.preferredWidth: 1
-            Layout.fillHeight: true
-            location: modelData
-            zoneLabel: "DROP HERE"
-            bare: true
-            centered: true
-            model: root.modelFor ? root.modelFor(modelData) : []
-            dragLayer: root.dragLayer
-            selectedId: root.selectedId
-            onChipClicked: (pluginId) => root.chipClicked(pluginId, modelData)
-            onDropRequested: (pluginId, fromLocation, index) => root.dropRequested(pluginId, fromLocation, modelData, index)
+          Column {
+            id: shelfBody
+            anchors { left: parent.left; right: parent.right; top: parent.top; margins: Theme.spaceMd }
+            spacing: Theme.spaceXs
+
+            RowLayout {
+              width: parent.width
+              spacing: Theme.spaceSm
+
+              Text {
+                text: shelfRow.modelData.label
+                color: Theme.textPrimary
+                font.pixelSize: Theme.fontSizeCaption
+                font.family: Theme.fontFamilyMono
+                font.letterSpacing: 0.08
+                Layout.fillWidth: true
+              }
+
+              Text {
+                text: shelfRow.modelData.edge.toUpperCase() + "  \u00b7  " +
+                      shelfRow.modelData.mode.toUpperCase()
+                color: Theme.textDisabled
+                font.pixelSize: Theme.fontSizeMicro
+                font.family: Theme.fontFamilyMono
+              }
+
+              Button {
+                label: "+ FLEX"
+                variant: "default"
+                size: "xs"
+                onClicked: PluginService.addSpacer(shelfRow.modelData.location, "flex")
+              }
+
+              Button {
+                label: "+ DIVIDER"
+                variant: "default"
+                size: "xs"
+                onClicked: PluginService.addSpacer(shelfRow.modelData.location, "divider")
+              }
+            }
+
+            DropZone {
+              width: parent.width
+              height: implicitHeight
+              location: shelfRow.modelData.location
+              zoneLabel: ""
+              bare: true
+              centered: true
+              model: root.modelFor ? root.modelFor(shelfRow.modelData.location) : []
+              dragLayer: root.dragLayer
+              selectedId: root.selectedId
+              onChipClicked: (pluginId) => root.chipClicked(pluginId, shelfRow.modelData.location)
+              onDropRequested: (pluginId, fromLocation, index) =>
+                root.dropRequested(pluginId, fromLocation, shelfRow.modelData.location, index)
+            }
           }
         }
       }
@@ -55,26 +102,17 @@ Stage {
 
     RowLayout {
       width: parent.width
-      spacing: Theme.spaceXs
+      spacing: Theme.spaceSm
 
-      Repeater {
-        model: ["LEFT", "CENTER", "RIGHT"]
+      Item { Layout.fillWidth: true }
 
-        delegate: Text {
-          required property string modelData
-          Layout.fillWidth: true
-          Layout.preferredWidth: 1
-          text: modelData
-          horizontalAlignment: Text.AlignHCenter
-          color: Theme.textSecondary
-          opacity: 0.8
-          font.pixelSize: Theme.fontSizeMicro
-          font.family: Theme.fontFamilyMono
-          font.letterSpacing: 0.16
-        }
+      Button {
+        label: "RESET SHELVES"
+        icon: "arrow-counter-clockwise"
+        variant: "default"
+        size: "sm"
+        onClicked: ShelfService.resetDefaults()
       }
     }
-
-    Item { width: 1; height: Theme.spaceLg }
   }
 }

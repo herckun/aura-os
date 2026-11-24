@@ -1,0 +1,5 @@
+module qs.panels.shelf
+BarChrome 1.0 BarChrome.qml
+ShelfHost 1.0 ShelfHost.qml
+ShelfStrip 1.0 ShelfStrip.qml
+ShelfWindow 1.0 ShelfWindow.qml

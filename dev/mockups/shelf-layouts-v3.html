@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AuraOS — Shell concepts v3</title>
+<style>
+  :root{
+    --bg:#07090f; --ink:#eaf2f6; --dim:#7d8b99; --line:rgba(255,255,255,.10);
+    --glass:rgba(10,16,24,.60); --glow:#5ce1c2; --glow2:#7aa8ff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:34px;background:var(--bg);color:var(--ink);
+       font-family:Inter,-apple-system,"Segoe UI",system-ui,sans-serif;}
+  h1{font-size:17px;letter-spacing:.22em;font-weight:600;margin:0 0 6px}
+  .sub{color:var(--dim);font-size:12px;margin-bottom:26px}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;max-width:1180px}
+  .card{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#0b1119;cursor:pointer;transition:.2s}
+  .card:hover{border-color:rgba(92,225,194,.5)}
+  .card.sel{border-color:var(--glow);box-shadow:0 0 0 1px var(--glow),0 18px 60px rgba(0,0,0,.5)}
+  .head{padding:12px 16px;display:flex;justify-content:space-between;align-items:baseline}
+  .head b{font-size:11px;letter-spacing:.14em;font-weight:600}
+  .head b em{color:var(--glow);font-style:normal;margin-right:8px}
+  .head span{color:var(--dim);font-size:9px;letter-spacing:.1em}
+  .screen{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;
+    background:
+      radial-gradient(ellipse at 20% 15%, rgba(72,196,255,.28), transparent 55%),
+      radial-gradient(ellipse at 80% 85%, rgba(124,86,255,.30), transparent 55%),
+      radial-gradient(ellipse at 52% 48%, rgba(92,225,194,.08), transparent 60%),
+      linear-gradient(160deg,#0a1526 0%,#0d0b1c 55%,#070b14 100%);}
+  .screen::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 120%,rgba(0,0,0,.45),transparent 60%)}
+  .glass{position:absolute;background:var(--glass);border:1px solid rgba(255,255,255,.13);
+    box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);
+    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+    display:flex;align-items:center;gap:12px;padding:0 16px;color:#e8f1f5}
+  .glass::after{content:"";position:absolute;left:14px;right:14px;bottom:0;height:1px;
+    background:linear-gradient(90deg,transparent,var(--glow),transparent);opacity:.65}
+  .clock{font-size:17px;font-weight:650;letter-spacing:.04em}
+  .lbl{font-size:9px;color:#93a5b4;letter-spacing:.06em}
+  .ic{width:12px;height:12px;border-radius:3px;background:rgba(255,255,255,.14);display:inline-block}
+  .dot{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.25);display:inline-block}
+  .dot.on{background:var(--glow);box-shadow:0 0 10px var(--glow)}
+  .dots{display:flex;gap:6px;align-items:center}
+  .sep{width:1px;height:15px;background:rgba(255,255,255,.16)}
+  .sp{flex:1}
+  .pill{padding:4px 8px;border-radius:7px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);font-size:9px}
+  .cap{padding:10px 16px 14px;color:var(--dim);font-size:10px;line-height:1.55}
+  .cap b{color:var(--ink);font-weight:500}
+
+  /* 04 split */
+  .splitL{left:3%;top:4%;width:36%;height:42px;border-radius:13px}
+  .splitR{right:3%;top:4%;width:36%;height:42px;border-radius:13px;justify-content:flex-end}
+  /* 05 bottom only */
+  .bot{left:12%;right:12%;bottom:6%;height:54px;border-radius:18px;justify-content:center;gap:20px}
+  .bot .clock{font-size:22px}
+  /* 06 left spine */
+  .spine{left:3%;top:12%;bottom:12%;width:46px;border-radius:16px;flex-direction:column;justify-content:flex-start;padding:12px 0;gap:14px}
+  .spclock{left:50%;transform:translateX(-50%);top:4%;height:38px;border-radius:12px;min-width:170px;justify-content:center}
+  /* 07 cards */
+  .cardw{top:5%;height:52px;border-radius:14px;flex-direction:column;justify-content:center;gap:5px;padding:0 14px}
+  .c1{left:4%;width:22%}.c2{left:28%;width:22%}.c3{left:52%;width:20%}.c4{left:74%;width:22%}
+  .cardw .clock{font-size:15px}
+  /* 08 minimal line */
+  .line{left:5%;right:5%;top:6%;height:34px;background:transparent;border:0;box-shadow:none;backdrop-filter:none;color:#dcecf2}
+  .line::after{display:none}
+  /* 09 floating centre */
+  .floatc{left:50%;transform:translateX(-50%);top:7%;height:44px;border-radius:16px;min-width:420px;justify-content:center;gap:18px}
+  .satL{left:3%;top:7%;height:34px;border-radius:11px}
+  .satR{right:3%;top:7%;height:34px;border-radius:11px}
+  /* 09b */
+  .mini{left:50%;transform:translateX(-50%);bottom:7%;height:40px;border-radius:14px;min-width:240px;justify-content:center}
+</style>
+</head>
+<body>
+<h1>AURAOS — MORE SHELL CONCEPTS</h1>
+<div class="sub">Six further directions. Same language: aurora wallpaper, glass, glow, spacing. Click to select.</div>
+
+<div class="grid">
+
+  <div class="card" onclick="pick(this,'04')">
+    <div class="head"><b><em>04</em> SPLIT BAR</b><span>TWO CLUSTERS</span></div>
+    <div class="screen">
+      <div class="glass splitL"><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i></div><span class="lbl">AURORA</span></div>
+      <div class="glass splitR"><span class="ic"></span><span class="lbl">90%</span><span class="ic"></span><span class="lbl">95%</span><span class="sep"></span><span class="ic"></span></div>
+    </div>
+    <div class="cap"><b>Two glass strips.</b> Workspaces left, status right, empty centre. No clock panel — time can live in a small island if wanted.</div>
+  </div>
+
+  <div class="card" onclick="pick(this,'05')">
+    <div class="head"><b><em>05</em> BOTTOM ONLY</b><span>DESKTOP-FIRST</span></div>
+    <div class="screen">
+      <div class="glass bot"><div class="dots"><i class="dot on"></i><i class="dot"></i></div><span class="clock">23:17</span><span class="sep"></span><span class="ic"></span><span class="lbl">90%</span><span class="pill">3°CLOUDY</span></div>
+    </div>
+    <div class="cap"><b>No top bar.</b> Everything in one wide bottom dock. Maximum wallpaper, dock-centric workflow like a TV/monitor UI.</div>
+  </div>
+
+  <div class="card" onclick="pick(this,'06')">
+    <div class="head"><b><em>06</em> LEFT SPINE</b><span>VERTICAL</span></div>
+    <div class="screen">
+      <div class="glass spclock"><span class="clock">23:17</span></div>
+      <div class="glass spine"><span class="ic"></span><span class="ic"></span><span class="ic"></span><span class="ic"></span><span class="ic"></span></div>
+    </div>
+    <div class="cap"><b>Clock on top, rail on left.</b> A slim vertical spine holds icons and widgets. Good for ultrawide or portrait setups.</div>
+  </div>
+
+  <div class="card" onclick="pick(this,'07')">
+    <div class="head"><b><em>07</em> WIDGET CARDS</b><span>MODULAR</span></div>
+    <div class="screen">
+      <div class="glass cardw c1"><span class="lbl">WORKSPACES</span><div class="dots"><i class="dot on"></i><i class="dot"></i></div></div>
+      <div class="glass cardw c2"><span class="clock">23:17</span><span class="lbl">MON 23</span></div>
+      <div class="glass cardw c3"><span class="lbl">3° CLOUDY</span></div>
+      <div class="glass cardw c4"><span class="lbl">STATUS</span><span class="ic"></span><span class="ic"></span></div>
+    </div>
+    <div class="cap"><b>Four separate cards.</b> Each zone is a distinct rounded card in a row — most modular, most visually busy.</div>
+  </div>
+
+  <div class="card" onclick="pick(this,'08')">
+    <div class="head"><b><em>08</em> MINIMAL LINE</b><span>NO PANEL</span></div>
+    <div class="screen">
+      <div class="glass line"><div class="dots"><i class="dot on"></i><i class="dot"></i></div><span class="lbl">AURORA</span><div class="sp"></div><span class="clock">23:17</span><div class="sp"></div><span class="lbl">90%</span><span class="lbl">95%</span></div>
+    </div>
+    <div class="cap"><b>Text floats on wallpaper.</b> No bar background at all — just content with a subtle shadow. Extremely clean, but hard to read on busy wallpapers.</div>
+  </div>
+
+  <div class="card" onclick="pick(this,'09')">
+    <div class="head"><b><em>09</em> FLOATING CENTRE</b><span>SATELLITES</span></div>
+    <div class="screen">
+      <div class="glass satL"><div class="dots"><i class="dot on"></i><i class="dot"></i></div></div>
+      <div class="glass floatc"><span class="lbl">MON 23</span><span class="clock">23:17</span><span class="ic"></span><span class="ic"></span></div>
+      <div class="glass satR"><span class="ic"></span><span class="lbl">95%</span></div>
+      <div class="glass mini"><span class="lbl">3° PARTLY CLOUDY</span></div>
+    </div>
+    <div class="cap"><b>Centred main pill + satellites.</b> Core in the middle, small edge clusters, one bottom tray. Playful and symmetrical.</div>
+  </div>
+
+</div>
+
+<div class="sub" style="margin-top:22px">Selected: <span id="v" style="color:var(--glow);font-weight:600">none</span> &nbsp;·&nbsp; dev/mockups/shelf-layouts-v3.html</div>
+
+<script>
+function pick(el,n){
+  document.querySelectorAll('.card').forEach(function(c){c.classList.remove('sel')});
+  el.classList.add('sel'); document.getElementById('v').textContent=n;
+}
+</script>
+</body>
+</html>

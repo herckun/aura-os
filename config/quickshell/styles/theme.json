@@ -50,14 +50,54 @@
     }
   },
   "sizes": {
-    "2xs": { "fontSize": 6, "iconSize": 6, "dim": 12, "padding": 2 },
-    "xxs": { "fontSize": 6, "iconSize": 6, "dim": 14, "padding": 4 },
-    "xs": { "fontSize": 7, "iconSize": 8, "dim": 18, "padding": 8 },
-    "sm": { "fontSize": 10, "iconSize": 10, "dim": 22, "padding": 10 },
-    "md": { "fontSize": 11, "iconSize": 14, "dim": 28, "padding": 14 },
-    "lg": { "fontSize": 13, "iconSize": 18, "dim": 36, "padding": 16 },
-    "xl": { "fontSize": 13, "iconSize": 22, "dim": 44, "padding": 18 },
-    "2xl": { "fontSize": 24, "iconSize": 28, "dim": 56, "padding": 24 }
+    "2xs": {
+      "fontSize": 6,
+      "iconSize": 6,
+      "dim": 12,
+      "padding": 2
+    },
+    "xxs": {
+      "fontSize": 6,
+      "iconSize": 6,
+      "dim": 14,
+      "padding": 4
+    },
+    "xs": {
+      "fontSize": 7,
+      "iconSize": 8,
+      "dim": 18,
+      "padding": 8
+    },
+    "sm": {
+      "fontSize": 10,
+      "iconSize": 10,
+      "dim": 22,
+      "padding": 10
+    },
+    "md": {
+      "fontSize": 11,
+      "iconSize": 14,
+      "dim": 28,
+      "padding": 14
+    },
+    "lg": {
+      "fontSize": 13,
+      "iconSize": 18,
+      "dim": 36,
+      "padding": 16
+    },
+    "xl": {
+      "fontSize": 13,
+      "iconSize": 22,
+      "dim": 44,
+      "padding": 18
+    },
+    "2xl": {
+      "fontSize": 24,
+      "iconSize": 28,
+      "dim": 56,
+      "padding": 24
+    }
   },
   "styles": {
     "default": {
@@ -92,9 +132,18 @@
         "cardPadding": 16,
         "cardSpacing": 14
       },
-      "border": { "width": 1, "alpha": 0.12 },
-      "animation": { "fast": 80, "normal": 120, "slow": 200 },
-      "typography": { "fontSizeScale": 1.0 },
+      "border": {
+        "width": 1,
+        "alpha": 0.12
+      },
+      "animation": {
+        "fast": 80,
+        "normal": 120,
+        "slow": 200
+      },
+      "typography": {
+        "fontSizeScale": 1.0
+      },
       "mode": {
         "toastDuration": 5000,
         "toastWidth": 300,
@@ -106,12 +155,12 @@
       "spacing": {
         "xxs": 2,
         "2": 3,
-        "xs": 6,
-        "sm": 12,
-        "md": 20,
-        "lg": 32,
-        "xl": 44,
-        "2xl": 64
+        "xs": 5,
+        "sm": 10,
+        "md": 14,
+        "lg": 22,
+        "xl": 30,
+        "2xl": 44
       },
       "radius": {
         "xs": 4,
@@ -134,9 +183,18 @@
         "cardPadding": 24,
         "cardSpacing": 22
       },
-      "border": { "width": 1, "alpha": 0.08 },
-      "animation": { "fast": 120, "normal": 200, "slow": 350 },
-      "typography": { "fontSizeScale": 1.05 },
+      "border": {
+        "width": 1,
+        "alpha": 0.08
+      },
+      "animation": {
+        "fast": 120,
+        "normal": 200,
+        "slow": 350
+      },
+      "typography": {
+        "fontSizeScale": 1.05
+      },
       "mode": {
         "toastDuration": 7000,
         "toastWidth": 360,
@@ -176,9 +234,18 @@
         "cardPadding": 12,
         "cardSpacing": 10
       },
-      "border": { "width": 1, "alpha": 0.06 },
-      "animation": { "fast": 60, "normal": 100, "slow": 160 },
-      "typography": { "fontSizeScale": 0.92 },
+      "border": {
+        "width": 1,
+        "alpha": 0.06
+      },
+      "animation": {
+        "fast": 60,
+        "normal": 100,
+        "slow": 160
+      },
+      "typography": {
+        "fontSizeScale": 0.92
+      },
       "mode": {
         "toastDuration": 3000,
         "toastWidth": 260,
@@ -218,9 +285,18 @@
         "cardPadding": 10,
         "cardSpacing": 8
       },
-      "border": { "width": 1, "alpha": 0.04 },
-      "animation": { "fast": 0, "normal": 0, "slow": 0 },
-      "typography": { "fontSizeScale": 0.88 },
+      "border": {
+        "width": 1,
+        "alpha": 0.04
+      },
+      "animation": {
+        "fast": 0,
+        "normal": 0,
+        "slow": 0
+      },
+      "typography": {
+        "fontSizeScale": 0.88
+      },
       "mode": {
         "toastDuration": 2000,
         "toastWidth": 240,
@@ -260,9 +336,18 @@
         "cardPadding": 28,
         "cardSpacing": 26
       },
-      "border": { "width": 2, "alpha": 0.15 },
-      "animation": { "fast": 140, "normal": 240, "slow": 400 },
-      "typography": { "fontSizeScale": 1.12 },
+      "border": {
+        "width": 2,
+        "alpha": 0.15
+      },
+      "animation": {
+        "fast": 140,
+        "normal": 240,
+        "slow": 400
+      },
+      "typography": {
+        "fontSizeScale": 1.12
+      },
       "mode": {
         "toastDuration": 8000,
         "toastWidth": 380,

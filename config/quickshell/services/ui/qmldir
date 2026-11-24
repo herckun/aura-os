@@ -11,4 +11,5 @@ singleton IpcService 1.0 IpcService.qml
 singleton ModeService 1.0 ModeService.qml
 singleton OverviewService 1.0 OverviewService.qml
 singleton PopupPositioner 1.0 PopupPositioner.qml
+singleton ShelfService 1.0 ShelfService.qml
 singleton SettingsService 1.0 SettingsService.qml

@@ -25,7 +25,7 @@ Item {
 
   function _resolveComponent(pluginInstance) {
     if (!pluginInstance) return null
-    var prop = PluginService.componentMap[root.location]
+    var prop = PluginService.componentForLocation(root.location)
     if (!prop) return null
     return pluginInstance[prop] || null
   }

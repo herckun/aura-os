@@ -10,7 +10,7 @@ import "styles"
 import "core"
 import "services"
 
-import "panels/bar"
+import "panels/shelf"
 import "panels/sidebars"
 import "panels/overview"
 import "overlays/calendar"
@@ -133,14 +133,18 @@ ShellRoot {
         DesktopLayer {}
     }
 
-    // ── Bar ──────────────────────────────────────────────────────
-    Variants {
-        model: Quickshell.screens
+    // ── Shelves (top bar + bottom zones) ────────────────────────
+    // Every shelf is rendered generically from the registry.
+    Item {
+        Repeater {
+            model: ShelfService.shelves.length
 
-        Bar {
-            visible: ModeService.barActuallyVisible
+            delegate: ShelfHost { shelfIndex: index }
         }
     }
+
+    // OSD, toasts and their signal hooks — no longer tied to the bar window.
+    BarChrome {}
 
     // ── Display Identify ─────────────────────────────────────────
     Variants {

@@ -21,6 +21,10 @@ Item {
   property bool _enabled: false
   property bool _ready: false
 
+  // Plugins can report that they have nothing to show right now (e.g. weather
+  // without connectivity). Shelves collapse when every plugin is invisible.
+  property bool shelfVisible: true
+
   // ── Overridable hooks (default no-ops) ───────────────────────────
   function onActivated(): void {}
   function onDeactivated(): void {}

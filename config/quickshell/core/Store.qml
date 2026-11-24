@@ -97,6 +97,7 @@ Singleton {
 
       property JsonObject shell: JsonObject {
         property int mode: 0
+        property var shelves: ([])
       }
 
       property JsonObject performance: JsonObject {

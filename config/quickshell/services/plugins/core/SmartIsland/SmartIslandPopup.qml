@@ -125,11 +125,22 @@ PanelWindow {
     anchors.fill: parent
     radius: Theme.radiusLarge
     antialiasing: true
+    color: Qt.rgba(Theme.background.r, Theme.background.g, Theme.background.b,
+                   Theme.blurEnabled ? 0.78 : 0.9)
 
     Column {
       id: contentCol
       anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: Theme.spaceMd }
       spacing: Theme.spaceSm
+
+      Text {
+        width: parent.width
+        text: smartPopup.hasMedia ? "NOW PLAYING" : "ISLAND"
+        color: Theme.textDisabled
+        font.pixelSize: Theme.fontSizeMicro
+        font.family: Theme.fontFamilyMono
+        font.letterSpacing: 0.12
+      }
 
       Item {
         width: parent.width

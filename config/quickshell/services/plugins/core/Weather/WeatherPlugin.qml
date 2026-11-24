@@ -5,6 +5,7 @@ import "../../../../styles"
 import "../../../../components"
 import "../../../../core"
 import "../../../"
+import "./"
 
 BasePlugin {
   id: root
@@ -19,8 +20,8 @@ BasePlugin {
     name: "Weather",
     description: "Current weather conditions",
     icon: "sun",
-    locations: ["controlcenter_row", "bar_right"],
-    defaultLayout: { "bar_right": { enabled: false }, "controlcenter_row": { order: 20 } },
+    locations: ["controlcenter_row", "shelf_bc"],
+    defaultLayout: { "shelf_bc": { order: 10 }, "controlcenter_row": { order: 20 } },
     settings: [
       { key: "showDetails", label: "SHOW DETAILS", type: "toggle", default: true, locations: ["controlcenter_row"] },
       { key: "location", label: "LOCATION", description: "Overrides IP-detected location", type: "text", placeholder: "City, Country", shared: true, default: "" }
@@ -28,6 +29,7 @@ BasePlugin {
   })
 
   // ── Internal state ───────────────────────────────────────────────
+  shelfVisible: true
   property bool _showDetails: PluginService.getPluginSetting("weather", "showDetails", "controlcenter_row") ?? true
 
   readonly property bool _cfgReady: PluginService.loaded

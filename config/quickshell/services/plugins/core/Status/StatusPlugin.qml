@@ -19,8 +19,8 @@ BasePlugin {
     name: "Status",
     description: "Sound, network, and battery indicators",
     icon: "signal",
-    locations: ["bar_right"],
-    defaultLayout: { "bar_right": { order: 10 } },
+    locations: ["shelf_top"],
+    defaultLayout: { "shelf_top": { order: 10, group: "right" } },
     settings: []
   })
 
@@ -39,49 +39,22 @@ BasePlugin {
   // ── Lifecycle ────────────────────────────────────────────────────
 
   // ── UI components ────────────────────────────────────────────────
-  readonly property bool _pill: AppearanceService.barSeparatorStyle === "background"
-
+  // No pills, no dividers — just generous spacing between compact elements.
   property Component barComponent: Row {
-    spacing: root._pill ? Theme.spaceXs : Theme.spaceSm
+    spacing: Theme.spaceMd
 
-    BarItem { pillMode: root._pill; SoundWidget { } }
+    SoundWidget { }
 
-    Divider {
-      visible: !root._pill
-      vertical: true; height: 18
-      anchors.verticalCenter: parent.verticalCenter
-    }
+    NetworkWidget { }
 
-    BarItem { pillMode: root._pill; NetworkWidget { } }
+    BatteryWidget { visible: BatteryService.hasBattery }
 
-    Divider {
-      visible: !root._pill && BatteryService.hasBattery
-      vertical: true; height: 18
-      anchors.verticalCenter: parent.verticalCenter
-    }
-
-    BarItem {
-      pillMode: root._pill
-      visible: BatteryService.hasBattery
-      BatteryWidget { }
-    }
-
-    Divider {
-      visible: !root._pill
-      vertical: true; height: 18
-      anchors.verticalCenter: parent.verticalCenter
-    }
-
-    BarItem {
-      pillMode: root._pill
-      Button {
-        shape: "icon"
-        anchors.centerIn: parent
-        width: 24; height: 24
-        text: "⋮"
-        showBackground: false
-        onClicked: IpcService.togglePanel("controlcenter")
-      }
+    Button {
+      shape: "icon"
+      width: 24; height: 24
+      text: "⋮"
+      showBackground: false
+      onClicked: IpcService.togglePanel("controlcenter")
     }
   }
 }

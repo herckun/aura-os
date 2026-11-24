@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AuraOS — Island + Satellites with real elements</title>
+<style>
+  :root{
+    --bg:#06080e; --ink:#eaf2f7; --dim:#7c8c99; --line:rgba(255,255,255,.10);
+    --glass:rgba(9,16,25,.70); --glow:#5ce1c2; --cyan:#66d9ff; --violet:#a98bff;
+    --warn:#ffce6a; --bad:#ff7a7a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:34px;background:var(--bg);color:var(--ink);
+       font-family:Inter,-apple-system,"Segoe UI",system-ui,sans-serif;}
+  h1{font-size:17px;letter-spacing:.22em;font-weight:600;margin:0 0 6px}
+  .sub{color:var(--dim);font-size:12px;margin-bottom:24px}
+  .grid{display:grid;grid-template-columns:1fr;gap:24px;max-width:1080px}
+  .card{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#0a1017;cursor:pointer;transition:.2s}
+  .card:hover{border-color:rgba(92,225,194,.55)}
+  .card.sel{border-color:var(--glow);box-shadow:0 0 0 1px var(--glow),0 18px 60px rgba(0,0,0,.55)}
+  .head{padding:12px 18px;display:flex;justify-content:space-between;align-items:baseline}
+  .head b{font-size:11px;letter-spacing:.14em;font-weight:600}
+  .head b em{color:var(--glow);font-style:normal;margin-right:8px}
+  .head span{color:var(--dim);font-size:9px;letter-spacing:.1em}
+  .screen{position:relative;width:100%;aspect-ratio:16/8.5;overflow:hidden;
+    background:
+      radial-gradient(ellipse at 18% 14%, rgba(72,196,255,.26), transparent 55%),
+      radial-gradient(ellipse at 82% 86%, rgba(124,86,255,.30), transparent 55%),
+      linear-gradient(160deg,#091426 0%,#0c0b1b 55%,#060a12 100%);}
+  .screen::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 125%,rgba(0,0,0,.5),transparent 60%)}
+  .cap{padding:10px 18px 14px;color:var(--dim);font-size:10px;line-height:1.6}
+  .cap b{color:var(--ink);font-weight:500}
+
+  .g{position:absolute;background:var(--glass);border:1px solid rgba(255,255,255,.14);
+    box-shadow:0 14px 36px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.09);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    display:flex;align-items:center;gap:10px;padding:0 14px;color:#e6f1f5;font-size:10px}
+  .g:after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:1px;
+    background:linear-gradient(90deg,transparent,var(--glow),transparent);opacity:.65}
+  .isl{left:50%;transform:translateX(-50%);top:5%;height:50px;border-radius:18px;min-width:250px;justify-content:center}
+  .satL{left:4%;top:6%;height:38px;border-radius:13px}
+  .satR{right:4%;top:6%;height:38px;border-radius:13px}
+  .tray{left:50%;transform:translateX(-50%);bottom:7%;height:42px;border-radius:14px;min-width:250px;justify-content:center}
+
+  /* real content widgets */
+  .clock{font-size:18px;font-weight:650;letter-spacing:.03em}
+  .lbl{font-size:9px;color:#9fb2be;letter-spacing:.06em}
+  .wm{font-size:10px;color:#cfe0e7}
+  .dots{display:flex;gap:5px}
+  .dot{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.25)}
+  .dot.on{background:var(--glow);box-shadow:0 0 8px var(--glow)}
+  .sep{width:1px;height:15px;background:rgba(255,255,255,.16)}
+  .ic{width:12px;height:12px;border-radius:3px;background:rgba(255,255,255,.15);display:inline-flex;align-items:center;justify-content:center;font-size:8px;color:#dbe9ee}
+  .ic.good{background:rgba(92,225,194,.16);color:var(--glow)}
+  .ic.warn{background:rgba(255,206,106,.16);color:var(--warn)}
+  .pill2{padding:3px 7px;border-radius:6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);font-size:9px}
+  .badge{width:6px;height:6px;border-radius:50%;background:var(--glow);box-shadow:0 0 8px var(--glow)}
+  .media{display:flex;align-items:center;gap:8px}
+  .art{width:20px;height:20px;border-radius:5px;background:linear-gradient(135deg,#5ce1c2,#7aa8ff)}
+  .barmini{width:54px;height:3px;border-radius:2px;background:rgba(255,255,255,.16);position:relative}
+  .barmini:after{content:"";position:absolute;left:0;top:0;height:100%;width:55%;border-radius:2px;background:var(--glow)}
+  .weather{color:#cfe8e2}
+  .temp{font-size:15px;font-weight:650;color:#fff}
+  .annot{position:absolute;font-size:8px;color:var(--dim);letter-spacing:.08em}
+  .aL{left:4%;top:calc(6% + 42px)}
+  .aC{left:50%;transform:translateX(-50%);top:calc(5% + 54px)}
+  .aR{right:4%;top:calc(6% + 42px)}
+  .aT{left:50%;transform:translateX(-50%);bottom:calc(7% - 14px)}
+  #v{color:var(--glow);font-weight:600}
+</style>
+</head>
+<body>
+<h1>AURAOS — SATELLITES WITH REAL ELEMENTS</h1>
+<div class="sub">What the island + satellite idea looks like with the actual bar plugins: bar-workspaces, smartIsland, bar-status, weather, notifications.</div>
+
+<div class="grid">
+
+  <div class="card sel" onclick="pick(this,'25')">
+    <div class="head"><b><em>25</em> BALANCED SPLIT</b><span>RECOMMENDED</span></div>
+    <div class="screen">
+      <div class="g satL">
+        <div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i></div>
+        <span class="wm">AuraOS</span>
+      </div>
+      <div class="g isl">
+        <span class="lbl">MON 23 NOV</span><span class="sep"></span>
+        <span class="clock">23:17</span><span class="sep"></span>
+        <span class="badge"></span>
+      </div>
+      <div class="g satR">
+        <span class="ic good">▮)</span><span class="lbl">90%</span>
+        <span class="ic">◎</span><span class="ic good">▰</span><span class="lbl">95%</span>
+        <span class="sep"></span><span class="ic">⋮</span><span class="ic">♢</span>
+      </div>
+      <div class="g tray">
+        <span class="ic">☁</span><span class="temp">3°</span><span class="lbl weather">PARTLY CLOUDY</span>
+        <span class="sep"></span><span class="pill2">5H 20M</span>
+      </div>
+      <div class="annot aL">bar-workspaces</div>
+      <div class="annot aC">smartIsland</div>
+      <div class="annot aR">bar-status + notifications</div>
+      <div class="annot aT">weather</div>
+    </div>
+    <div class="cap"><b>Balanced split.</b> Workspaces and window title left; clock and island core centre; volume, network, battery, control centre and notifications right. Weather lives in the tray. Four zones, no clutter.</div>
+  </div>
+
+  <div class="card" onclick="pick(this,'26')">
+    <div class="head"><b><em>26</em> MEDIA ISLAND</b><span>ISLAND EXPANDED</span></div>
+    <div class="screen">
+      <div class="g satL">
+        <div class="dots"><i class="dot on"></i><i class="dot"></i></div>
+        <span class="wm">AuraOS</span>
+      </div>
+      <div class="g isl" style="min-width:360px">
+        <div class="media"><span class="art"></span><div><span class="lbl">NOW PLAYING</span><br><span class="wm">Aurora — Track 04</span><div class="barmini"></div></div></div>
+        <span class="sep"></span><span class="clock" style="font-size:14px">23:17</span>
+      </div>
+      <div class="g satR">
+        <span class="ic good">▮)</span><span class="lbl">90%</span>
+        <span class="ic good">▰</span><span class="lbl">95%</span><span class="ic">♢</span>
+      </div>
+      <div class="g tray">
+        <span class="ic">☁</span><span class="temp">3°</span><span class="lbl">PARTLY CLOUDY</span>
+      </div>
+      <div class="annot aL">bar-workspaces</div>
+      <div class="annot aC">smartIsland + media</div>
+      <div class="annot aR">bar-status</div>
+      <div class="annot aT">weather</div>
+    </div>
+    <div class="cap"><b>Media-aware island.</b> When something is playing, the centre island expands to show art and progress, pushing the clock into a compact slot. Satellites stay put.</div>
+  </div>
+
+  <div class="card" onclick="pick(this,'27')">
+    <div class="head"><b><em>27</em> TRAY STACK</b><span>MORE WIDGETS</span></div>
+    <div class="screen">
+      <div class="g satL">
+        <div class="dots"><i class="dot on"></i><i class="dot"></i></div>
+      </div>
+      <div class="g isl">
+        <span class="lbl">MON 23</span><span class="sep"></span><span class="clock">23:17</span><span class="sep"></span><span class="badge"></span>
+      </div>
+      <div class="g satR">
+        <span class="ic good">▮)</span><span class="ic">◎</span><span class="ic good">▰</span><span class="ic">⋮</span><span class="ic">♢</span>
+      </div>
+      <div class="g tray" style="min-width:360px">
+        <span class="ic">☁</span><span class="temp">3°</span><span class="lbl">PARTLY CLOUDY</span>
+        <span class="sep"></span><span class="lbl">5H 20M</span>
+        <span class="sep"></span><span class="ic good">▮)</span><span class="lbl">LOW DRAW</span>
+      </div>
+      <div class="annot aL">workspaces</div>
+      <div class="annot aC">smartIsland</div>
+      <div class="annot aR">status</div>
+      <div class="annot aT">weather + battery-lab</div>
+    </div>
+    <div class="cap"><b>Stacked tray.</b> The bottom tray widens to hold weather plus a Battery Lab readout — smart forecast, session draw — without touching the top island.</div>
+  </div>
+
+  <div class="card" onclick="pick(this,'28')">
+    <div class="head"><b><em>28</em> FOUR POINTS</b><span>SYMMETRICAL</span></div>
+    <div class="screen">
+      <div class="g satL" style="left:8%">
+        <div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i></div>
+        <span class="wm">AuraOS</span>
+      </div>
+      <div class="g satR" style="right:8%">
+        <span class="ic good">▮)</span><span class="lbl">90%</span><span class="ic good">▰</span><span class="lbl">95%</span>
+      </div>
+      <div class="g isl"><span class="clock">23:17</span><span class="sep"></span><span class="ic">♢</span></div>
+      <div class="g tray" style="left:8%;transform:none;bottom:12%;min-width:180px">
+        <span class="ic">☁</span><span class="temp">3°</span><span class="lbl">CLOUDY</span>
+      </div>
+      <div class="g tray" style="right:8%;left:auto;transform:none;bottom:12%;min-width:180px">
+        <span class="lbl">5H 20M</span><span class="sep"></span><span class="ic">⋮</span>
+      </div>
+      <div class="annot aC">smartIsland core</div>
+    </div>
+    <div class="cap"><b>Four points.</b> Two top satellites, two lower trays, island in the middle. Maximum symmetry — but four surfaces to manage.</div>
+  </div>
+
+</div>
+
+<div class="sub" style="margin-top:22px">Selected: <span id="v">none</span> &nbsp;·&nbsp; dev/mockups/island-satellites.html</div>
+
+<script>
+function pick(el,n){
+  document.querySelectorAll('.card').forEach(function(c){c.classList.remove('sel')});
+  el.classList.add('sel'); document.getElementById('v').textContent=n;
+}
+</script>
+</body>
+</html>

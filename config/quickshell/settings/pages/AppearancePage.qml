@@ -340,20 +340,6 @@ Column {
     }
   }
 
-  Card {
-    width: parent.width
-    title: "SHELL MODE"
-    description: "How the desktop behaves — bar, spacing density, effects and timing"
-
-    BentoSwitcher {
-      width: parent.width
-      columns: 3
-      currentIndex: ModeService.mode
-      items: [0, 1, 2, 3, 4].map((i) => ModeService.modeInfo[i])
-      onSelected: (idx) => ModeService.setMode(idx)
-    }
-  }
-
   function colorToName(c: color): string {
     var names = Theme.predefinedAccents
     for (var i = 0; i < names.length; i++) {

@@ -77,36 +77,80 @@ Item {
     anchors.verticalCenter: parent.verticalCenter
     spacing: Theme.spaceXs
 
-    EqDotMatrix {
-      id: eqDot
+    // Symmetric 2x2 date block: day name / month on the left, day / year on
+    // the right. Every row is the same height, so it balances the clock.
+    Row {
+      id: dateText
       Layout.alignment: Qt.AlignVCenter
-      bands: MediaService.eqBands
-      visible: eqVisible
-      
-      Behavior on opacity {
-        enabled: Theme.animationsEnabled
-        NumberAnimation { duration: Theme.animationNormal }
+      spacing: 1
+      anchors.verticalCenter: parent.verticalCenter
+
+      Column {
+        spacing: 0
+        Text {
+          text: Qt.formatDateTime(DateTimeService.currentDate, "ddd").toUpperCase()
+          color: Theme.textSecondary
+          font.pixelSize: Theme.fontSizeMicro
+          font.family: Theme.fontFamilyMono
+          font.letterSpacing: 0.06
+        }
+        Text {
+          text: Qt.formatDateTime(DateTimeService.currentDate, "MMM").toUpperCase()
+          color: Theme.textDisabled
+          font.pixelSize: Theme.fontSizeMicro
+          font.family: Theme.fontFamilyMono
+          font.letterSpacing: 0.06
+        }
       }
-      
-      Behavior on scale {
-        enabled: Theme.animationsEnabled
-        NumberAnimation { duration: Theme.animationNormal }
+
+      Column {
+        spacing: 0
+        Text {
+          text: Qt.formatDateTime(DateTimeService.currentDate, "d")
+          color: Theme.textPrimary
+          font.pixelSize: Theme.fontSizeMicro
+          font.family: Theme.fontFamilyMono
+          font.weight: Font.DemiBold
+        }
+        Text {
+          text: Qt.formatDateTime(DateTimeService.currentDate, "yy")
+          color: Theme.textDisabled
+          font.pixelSize: Theme.fontSizeMicro
+          font.family: Theme.fontFamilyMono
+        }
       }
     }
 
     Column {
       id: clockCol
       Layout.alignment: Qt.AlignVCenter
+      spacing: 0
 
       Text {
         id: timeText
-        anchors.horizontalCenter: parent.horizontalCenter
         text: Qt.formatDateTime(DateTimeService.currentDate, "HH:mm")
         color: Theme.textDisplay
         font.pixelSize: Theme.fontSizeBody
         font.family: Theme.fontFamilyMono
-        font.weight: Font.Bold
-        font.letterSpacing: 0.08
+        font.weight: Font.DemiBold
+        font.letterSpacing: 0.06
+      }
+    }
+
+    EqDotMatrix {
+      id: eqDot
+      Layout.alignment: Qt.AlignVCenter
+      bands: MediaService.eqBands
+      visible: eqVisible
+
+      Behavior on opacity {
+        enabled: Theme.animationsEnabled
+        NumberAnimation { duration: Theme.animationNormal }
+      }
+
+      Behavior on scale {
+        enabled: Theme.animationsEnabled
+        NumberAnimation { duration: Theme.animationNormal }
       }
     }
 

@@ -3,6 +3,10 @@ import Quickshell
 import "../../../../services"
 import "../../../../styles"
 
+/**
+ * Minimal workspace indicator: one slim accent pill for the active workspace,
+ * quiet dots for the rest. No borders, no numbers — just a clean rhythm.
+ */
 Item {
   id: root
 
@@ -12,117 +16,90 @@ Item {
   readonly property var _regularWs: {
     if (!ws) return []
     var result = []
-    for (var i = 0; i < ws.length; i++) {
+    for (var i = 0; i < ws.length; i++)
       if (ws[i].id >= 0) result.push(ws[i])
-    }
     return result
   }
 
   readonly property var _specialVisible: {
     if (!ws) return []
     var result = []
-    for (var i = 0; i < ws.length; i++) {
+    for (var i = 0; i < ws.length; i++)
       if (ws[i].id < 0 && (ws[i].id === activeId || ws[i].windows > 0))
         result.push(ws[i])
-    }
     return result
   }
 
-  implicitWidth: dotsRow.width + specialRow.width + (dotsRow.width > 0 && specialRow.width > 0 ? Theme.spaceXs + 2 : 0)
-  implicitHeight: 30
+  implicitWidth: row.implicitWidth
+  implicitHeight: 24
 
   Row {
-    id: dotsRow
+    id: row
     anchors.verticalCenter: parent.verticalCenter
-    spacing: Theme.spaceXs + 2
+    spacing: 6
 
     Repeater {
       model: root._regularWs.length
 
       delegate: Item {
-        width: 8
-        height: 8
+        required property int index
         readonly property var w: root._regularWs[index]
         readonly property bool active: w && w.id === root.activeId
         readonly property bool occupied: w && w.windows > 0
 
+        width: active ? 14 : 5
+        height: 20
+
         Rectangle {
           anchors.centerIn: parent
-          width: active ? 8 : 5
-          height: active ? 8 : 5
-          radius: Theme.radiusXs
+          width: active ? 14 : (occupied ? 5 : 4)
+          height: active ? 4 : (occupied ? 5 : 4)
+          radius: 2
           antialiasing: true
-          color: active ? Theme.textDisplay : (occupied ? Theme.textSecondary : Theme.border)
+          color: active ? Theme.accent
+               : occupied ? Qt.rgba(Theme.textPrimary.r, Theme.textPrimary.g, Theme.textPrimary.b, 0.55)
+               : Qt.alpha(Theme.textDisabled, 0.45)
 
+          Behavior on width {
+            enabled: Theme.animationsEnabled
+            NumberAnimation { duration: Theme.animationFast; easing.type: Easing.OutCubic }
+          }
           Behavior on color {
             enabled: Theme.animationsEnabled
             ColorAnimation { duration: Theme.animationFast }
-          }
-          Behavior on width {
-            enabled: Theme.animationsEnabled
-            NumberAnimation { duration: Theme.animationFast }
-          }
-          Behavior on height {
-            enabled: Theme.animationsEnabled
-            NumberAnimation { duration: Theme.animationFast }
           }
         }
 
         MouseArea {
           anchors.fill: parent
-          anchors.margins: -4
           cursorShape: Qt.PointingHandCursor
           onClicked: { if (w) HyprlandService.setWorkspace(w.id) }
         }
       }
     }
-  }
-
-  Row {
-    id: specialRow
-    anchors.verticalCenter: parent.verticalCenter
-    anchors.left: dotsRow.right
-    anchors.leftMargin: dotsRow.width > 0 ? Theme.spaceXs + 2 : 0
-    spacing: Theme.spaceXs + 2
 
     Repeater {
       model: root._specialVisible.length
 
       delegate: Item {
-        width: 14
-        height: 14
+        required property int index
         readonly property var w: root._specialVisible[index]
         readonly property bool active: w && w.id === HyprlandService.activeSpecialWsId
 
+        width: 8
+        height: 20
+
         Rectangle {
           anchors.centerIn: parent
-          width: active ? 14 : 10
-          height: active ? 14 : 10
-          radius: Theme.radiusXs
+          width: active ? 7 : 5
+          height: active ? 7 : 5
+          radius: 3
           antialiasing: true
-          color: "transparent"
-          border.width: 1
-          border.color: active ? Theme.accent : Theme.textSecondary
-
-          Behavior on width { enabled: Theme.animationsEnabled; NumberAnimation { duration: Theme.animationFast } }
-          Behavior on height { enabled: Theme.animationsEnabled; NumberAnimation { duration: Theme.animationFast } }
-          Behavior on border.color { enabled: Theme.animationsEnabled; ColorAnimation { duration: Theme.animationFast } }
-        }
-
-        Text {
-          anchors.centerIn: parent
-          anchors.verticalCenterOffset: 1
-          text: "\u2605"
-          font.pixelSize: active ? 9 : 7
-          color: active ? Theme.accent : Theme.textSecondary
-
-          Behavior on font.pixelSize { enabled: Theme.animationsEnabled; NumberAnimation { duration: Theme.animationFast } }
-          Behavior on color { enabled: Theme.animationsEnabled; ColorAnimation { duration: Theme.animationFast } }
+          color: active ? Theme.accent : Qt.alpha(Theme.textDisabled, 0.5)
         }
 
         MouseArea {
           anchors.fill: parent
-          anchors.margins: -4
           cursorShape: Qt.PointingHandCursor
           onClicked: { if (w) HyprlandService.setWorkspace(w.id) }
         }

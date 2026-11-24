@@ -20,8 +20,8 @@ BasePlugin {
     name: "Notifications",
     description: "Recent notifications and badge",
     icon: "message",
-    locations: ["controlcenter_row", "bar_right"],
-    defaultLayout: { "bar_right": { order: 20 }, "controlcenter_row": { enabled: false } },
+    locations: ["controlcenter_row", "shelf_top"],
+    defaultLayout: { "shelf_top": { order: 20, group: "right" }, "controlcenter_row": { enabled: false } },
     settings: [
       { key: "maxVisible", label: "MAX VISIBLE", type: "stepper", default: 5, min: 1, max: 20, step: 1, shared: true }
     ]

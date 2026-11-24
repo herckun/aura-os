@@ -62,9 +62,69 @@ Singleton {
     _emitUpdated()
   }
 
+  // Any shelf_* location resolves to barComponent, so shelves can be added or
+  // renamed in the registry without touching the component map.
+  function componentForLocation(location: string): string {
+    if (componentMap[location]) return componentMap[location]
+    // A plugin only has to expose barComponent to be shelf-capable — no
+    // per-region declaration is needed.
+    return location.indexOf("shelf_") === 0 ? "barComponent" : ""
+  }
+
+  function pluginById(pluginId: string): var {
+    return _findPlugin(pluginId)
+  }
+
+  // Spacers are ordinary entries in the location order, identified by a
+  // "spacer:<kind>:<seq>" id. This keeps the persisted order a flat string
+  // array and lets the editor drag them exactly like plugins.
+  function spacerKind(id: string): string {
+    if (id.indexOf("spacer:") !== 0) return ""
+    var parts = id.split(":")
+    return parts.length > 1 ? parts[1] : ""
+  }
+
+  function addSpacer(location: string, kind: string): void {
+    var ids = Store.plugins.order[location] || []
+    var seq = 1
+    for (var i = 0; i < ids.length; i++)
+      if (ids[i].indexOf("spacer:" + kind + ":") === 0)
+        seq = Math.max(seq, parseInt(ids[i].split(":")[2], 10) + 1)
+    var next = ids.slice()
+    next.push("spacer:" + kind + ":" + seq)
+    Store.plugins.order = Store.mapSet(Store.plugins.order, location, next)
+    _emitUpdated()
+  }
+
+  // Ordered shelf items, mixing real plugins with spacer pseudo-items. The
+  // editor and the renderer both use this, so what you see is what you get.
+  function itemsForLocation(location: string): var {
+    var ids = Store.plugins.order[location] || []
+    var out = []
+    for (var i = 0; i < ids.length; i++) {
+      var id = ids[i]
+      var kind = spacerKind(id)
+      if (kind !== "") {
+        var names = { flex: "FLEX SPACE", divider: "DIVIDER", xs: "SPACE XS",
+                      sm: "SPACE SM", md: "SPACE MD", lg: "SPACE LG" }
+        out.push({
+          id: id, kind: "spacer", spacerKind: kind,
+          manifest: { name: names[kind] || "SPACER", icon: "minus" }
+        })
+        continue
+      }
+      var p = _findPlugin(id)
+      if (!p || !canRenderAt(p, location)) continue
+      if (p.shelfVisible === false) continue
+      if (!isPluginEnabledForLocation(id, location)) continue
+      out.push({ id: id, kind: "plugin", plugin: p, manifest: p.manifest })
+    }
+    return out
+  }
+
   function canRenderAt(plugin, location: string): bool {
     if (!plugin || !plugin.manifest) return false
-    var prop = componentMap[location]
+    var prop = componentForLocation(location)
     if (!prop) return (plugin.manifest.locations || []).indexOf(location) >= 0
     return !!plugin[prop]
   }
