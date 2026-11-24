@@ -78,7 +78,7 @@ Singleton {
         property bool animations: true
         property bool blur: true
         property bool transparency: true
-        property bool barFloating: false
+        property bool barFloating: true
         property string barSeparatorStyle: "divider"
         property bool controlCenterToggleLabels: false
         property int blurAmount: 4

@@ -20,7 +20,9 @@ Singleton {
   // and matter a lot for how the shell looks. Only motion is throttled.
   readonly property bool blurEnabled: Store.appearance.blur
   readonly property bool transparencyEnabled: Store.appearance.transparency
-  readonly property bool barFloating: Store.appearance.barFloating
+  // Zen is the only mode, so floating shelves are mandatory. Reading this
+  // from settings lets a stale/fresh config pin shelves to the screen edges.
+  readonly property bool barFloating: true
   readonly property string barSeparatorStyle: Store.appearance.barSeparatorStyle || "divider"
   readonly property bool controlCenterToggleLabels: Store.appearance.controlCenterToggleLabels
 
@@ -42,9 +44,7 @@ Singleton {
     Store.appearance.transparency = on
   }
 
-  function setBarFloating(on: bool): void {
-    Store.appearance.barFloating = on
-  }
+  function setBarFloating(on: bool): void {}
 
   function setBarSeparatorStyle(style: string): void {
     Store.appearance.barSeparatorStyle = style
